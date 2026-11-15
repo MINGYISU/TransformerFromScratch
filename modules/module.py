@@ -39,7 +39,8 @@ class Module(ABC):
         return self._param_keys()
 
     def configs(self): 
-        return {name: (ref.configs() if isinstance(ref, (Parameter, Module)) else ref)
+        return {name: (ref.configs() if isinstance(ref, Module) else
+                       Parameter.configs(ref) if isinstance(ref, nn.Parameter) else ref)
                 for name, ref in self._get_attrs_reference(key_type='config')}
 
     def _get_attrs_reference(self, key_type='param'):
@@ -57,7 +58,8 @@ class Module(ABC):
         """Return a generator of all parameters in the module and its sub-modules.
         Please override named_parameters() method for complex cases."""
         for name, ref in self._get_attrs_reference():
-            if isinstance(ref, Parameter):
+            # nn.Parameter, not just our Parameter: pickle.load gives back plain nn.Parameter objects
+            if isinstance(ref, nn.Parameter):
                 yield name, ref
             elif isinstance(ref, Module):
                 for k, v in ref.named_parameters():

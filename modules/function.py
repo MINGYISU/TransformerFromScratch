@@ -21,6 +21,12 @@ def log_softmax(x: torch.Tensor) -> torch.Tensor:
     x = x - torch.max(x, dim=-1, keepdim=True).values
     return x - torch.log(torch.sum(torch.exp(x), dim=-1, keepdim=True))
 
+def log_sigmoid(x: torch.Tensor) -> torch.Tensor:
+    """log(1 / (1 + e^-x)), computed without overflow for very negative or very positive x:
+    log σ(x) = min(x, 0) - log(1 + e^-|x|)
+    """
+    return torch.clamp(x, max=0) - torch.log1p(torch.exp(-x.abs()))
+
 def dropout(x: torch.Tensor, p: float, training: bool=True) -> torch.Tensor:
     """Randomly set a fraction p of the numbers to 0 during training, and scale the rest up
     by 1/(1-p) so the average stays the same. Does nothing when not training.

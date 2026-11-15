@@ -159,4 +159,4 @@ The picture you now understand is still the picture.
 </details>
 
 ---
-[Course map](../README.md) · Prev: [26](26_training_experiments.md)
+[Course map](../README.md) · Prev: [26](26_training_experiments.md) · Next: [28 · What is reinforcement learning?](28_what_is_rl.md)

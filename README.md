@@ -11,6 +11,8 @@ Every part of the GPT itself — layers, attention, the model, the loss, the opt
 (PyTorch's ready-made versions appear only in the tests, as the answer key.)
 
 The finished model learns to spell fruit names: give it `ba` and it writes `banana`.
+Then, with reinforcement learning, it learns to answer requests and to please a picky pirate judge — the same
+steps (SFT, reward models, RLHF, DPO, GRPO) that turn an LLM into a chat assistant.
 
 ## The rules
 
@@ -38,8 +40,8 @@ Every lesson has a level, so you can choose your path:
 | Level | What it means | Lessons |
 |---|---|---|
 | 🟢 **Basic** | the ideas you must know to understand how an LLM works, from text to a trained, generating GPT | 00–09, 13–17, 22–24 |
-| 🟡 **Intermediate** | the machinery to build and train one that works well | 10, 18–21, 25, 27 |
-| 🔴 **Advanced** | techniques that make training better, faster or bigger — optional on a first read | 11, 12, 26, and the advanced track below |
+| 🟡 **Intermediate** | the machinery to build and train one that works well, and the basics of reinforcement learning | 10, 18–21, 25, 27–30, 32, 37 |
+| 🔴 **Advanced** | techniques that make training better, faster or bigger, and how RLHF / DPO / GRPO work — optional on a first read | 11, 12, 26, 31, 33–36, and the advanced track below |
 
 - **First read:** only the 🟢 lessons. They tell the whole story on their own.
 - **Build it yourself:** add the 🟡 lessons.
@@ -52,6 +54,7 @@ pip install -r requirements.txt
 python -m models.mlp.xor          # a tiny network learns XOR (lesson 07)
 python -m models.example.train    # train the tiny GPT (a few seconds on CPU)
 python demo.py                    # 'ba' -> banana, 'gr' -> grape, ...
+python -m models.rl.experiments   # bandits, SFT, reward model, RLHF, DPO, GRPO (lessons 28-37, ~3 minutes)
 python -m pytest                  # check our code against PyTorch + run every lesson
 ```
 
@@ -116,7 +119,21 @@ To run a lesson's code yourself, paste its `python` blocks in order into `python
 | 26 | 🔴 | [Training experiments](lessons/26_training_experiments.md) | batch size, model size, learning rate, tricks: what works best, measured with our metrics |
 | 27 | 🟡 | [MyGPT, the complete picture](lessons/27_mygpt_complete_picture.md) | the famous transformer figure, box by box, mapped to our code |
 
-### Part 7 · Advanced track (planned 🚧)
+### Part 7 · Reinforcement learning and post-training
+| # | Level | Lesson | Idea |
+|---|---|---|---|
+| 28 | 🟡 | [What is reinforcement learning?](lessons/28_what_is_rl.md) | no right answer, only a reward: agent, action, policy |
+| 29 | 🟡 | [Bandits](lessons/29_bandits.md) | learning from rewards; explore vs exploit; UCB, Thompson sampling |
+| 30 | 🟡 | [Policy gradient (REINFORCE)](lessons/30_policy_gradient.md) | $-A \log \pi(a)$: cross-entropy on your own choice, weighted by the advantage |
+| 31 | 🔴 | [Text generation as RL](lessons/31_text_generation_as_rl.md) | a word is an episode; $\log \pi(\text{word})$ = sum over its tokens |
+| 32 | 🟡 | [Instruction tuning (SFT)](lessons/32_instruction_tuning.md) | train on request → answer, grade only the answer |
+| 33 | 🔴 | [Reward models](lessons/33_reward_models.md) | learn scores from "which is better?" (Bradley–Terry); best-of-n |
+| 34 | 🔴 | [RLHF](lessons/34_rlhf.md) | RL on a reward model, with a KL leash against reward hacking; PPO |
+| 35 | 🔴 | [DPO](lessons/35_dpo.md) | the same goal as RLHF, as a simple loss on preference pairs |
+| 36 | 🔴 | [GRPO and verifiable rewards](lessons/36_grpo_and_verifiable_rewards.md) | a checker as the reward, the group as the baseline; reasoning models |
+| 37 | 🟡 | [Post-training, the complete picture](lessons/37_post_training_complete_picture.md) | pretraining → SFT → RLHF / DPO / RLVR, mapped to our code |
+
+### Part 8 · Advanced track (planned 🚧)
 | Level | Topic | Idea |
 |---|---|---|
 | 🟡 | Sampling strategies | temperature, greedy, top-k, top-p — how to pick the next token |
@@ -128,7 +145,6 @@ To run a lesson's code yourself, paste its `python` blocks in order into `python
 | 🔴 | Grouped-query attention | share keys and values between heads to save memory |
 | 🔴 | Mixture of experts | many feed-forward "experts", each token uses only a few |
 | 🔴 | Fine-tuning and LoRA | adapt a trained model to a new task by training a few small matrices |
-| 🔴 | Instruction tuning and RLHF / DPO | from "continue the text" to "follow instructions" |
 | 🔴 | Multimodal embeddings | images as tokens (patches, like ViT), and a shared text–image space (like CLIP) |
 | 🔴 | Scaling laws | how loss falls with model size, data and compute |
 
@@ -138,17 +154,27 @@ To run a lesson's code yourself, paste its `python` blocks in order into `python
 lessons/              the course, one markdown file per lesson
   figures/            plots used in the lessons (+ make_figures.py to redraw them)
 modules/
-  function.py         the math as plain functions: relu, gelu, softmax, log_softmax, dropout, linear, layer_norm, attention, mha
+  function.py         the math as plain functions: relu, gelu, softmax, log_softmax, log_sigmoid, dropout, linear, layer_norm, attention, mha
   module.py           classes that hold weights: Module, Parameter, Linear, LayerNorm, attention, block
   loss.py             mse, cross_entropy (with ignore_index and label smoothing)
   optim.py            SGD (+ momentum), Adam, AdamW, warmup_cosine_lr, clip_grad_norm
   metrics.py          accuracy, perplexity, precision, recall, f1, hit_at_k, mrr, ndcg_at_k
+  rl.py               reinforcement learning: discounted_returns, reinforce_loss, group_advantages, ppo_clip_loss,
+                      kl_divergence, bradley_terry_loss, dpo_loss
 models/mlp/
   xor.py              the smallest interesting network: learns XOR
 models/example/
   tokenizer.py        character-level tokenizer
   model.py            MyGPT: the full model + text generation
   train.py            next-token training on fruit names (AdamW, lr schedule, clipping, metrics)
+models/rl/
+  bandit.py           slot machines: ε-greedy, UCB, Thompson sampling, REINFORCE
+  sft.py              instruction tuning: 'red:' -> 'cherry'
+  preferences.py      Captain Arr, the pirate who prefers words with more r's
+  reward_model.py     MyGPT with a one-number head, trained on his choices; best-of-n
+  rl_text.py          policy gradient on MyGPT: REINFORCE, RLHF (KL leash), GRPO
+  dpo.py              DPO on the same preference pairs
+  experiments.py      runs everything behind lessons 29-37 -> rl_results.json
 demo.py               generate fruit names with the trained model
 tests/                our code vs PyTorch's, plus a runner for every lesson
 ```

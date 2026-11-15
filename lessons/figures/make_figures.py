@@ -218,4 +218,49 @@ for ax in axes[:, 0]:
     ax.set_ylabel('loss on all fruits (log scale)')
 fig.suptitle(f"Loss during training, mean of {len(results['seeds'])} seeds — change one setting at a time", fontsize=14)
 save(fig, '26_experiments.png')
+# 29-36: reinforcement learning (results from: python -m models.rl.experiments)
+rl = json.loads((OUT.parent.parent / 'models/rl/rl_results.json').read_text())
+
+# 29: bandits — average reward so far, mean of 20 runs
+fig, ax = plt.subplots(figsize=(8, 4.5))
+for name, curve in rl['bandits']['curves'].items():
+    ax.plot(range(1, len(curve) + 1), curve, lw=2, label=f"{name}: {rl['bandits']['average_reward'][name]:.2f}")
+ax.axhline(0.7, color='black', ls='--', lw=1, label='always the best machine: 0.70')
+ax.axhline(0.5, color='gray', ls=':', lw=1, label='random: 0.50')
+ax.set_xlabel('pull'); ax.set_ylabel('average reward so far'); ax.set_ylim(0, 0.8); ax.legend(fontsize=9, loc='lower right')
+ax.set_title('Three slot machines (pay 0.3 / 0.5 / 0.7), mean of 20 runs')
+save(fig, '29_bandits.png')
+
+# 30: REINFORCE with and without a baseline, every run drawn
+fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+for ax, (name, r) in zip(axes, rl['baseline_effect'].items()):
+    for run in r['p_best_runs']:
+        ax.plot(run, color='tab:blue' if name == 'with baseline' else 'tab:red', alpha=0.35, lw=1)
+    ax.set_title(f"{name}: {r['failed_runs']} of 20 runs fail")
+    ax.set_xlabel('pull'); ax.axhline(1 / 3, color='gray', ls=':', lw=1)
+axes[0].set_ylabel('probability of playing the best machine')
+fig.suptitle('REINFORCE when every reward is positive (1 or 2 coins), 20 runs each')
+save(fig, '30_baseline.png')
+
+# 34/35: what each method does to the fruit model
+methods = [('before', rl['rlhf']['base'])] + [(f'RLHF\nβ={b}', rl['rlhf'][b]) for b in ('0.0', '0.05', '0.2', '1.0')]
+methods += [('best of 16\n(no training)', rl['reward_model']['best_of_n']['16']), ('DPO\nβ=0.5', rl['dpo']['0.0001'])]
+fig, axes = plt.subplots(1, 2, figsize=(13, 4.2))
+names = [m[0] for m in methods]
+colors = ['tab:gray'] + ['tab:red', 'tab:orange', 'tab:olive', 'tab:green'] + ['tab:purple', 'tab:blue']
+axes[0].bar(names, [m[1]['r_per_word'] for m in methods], color=colors)
+axes[0].set_title("Captain Arr's score: r's per word (higher = he's happier)")
+axes[1].bar(names, [100 * m[1]['real_fruit'] for m in methods], color=colors)
+axes[1].set_title('real fruit names (%)'); axes[1].set_ylim(0, 105)
+for ax in axes:
+    ax.tick_params(axis='x', labelsize=9)
+save(fig, '34_rlhf.png')
+
+# 36: REINFORCE vs GRPO on a checkable reward (is it a real fruit?)
+fig, ax = plt.subplots(figsize=(7, 4))
+for name in ('REINFORCE (batch baseline)', 'GRPO (group of 8)', 'GRPO + KL (β = 0.05)'):
+    ax.plot(rl['grpo']['steps'], rl['grpo'][name]['curve'], lw=2, marker='o', ms=3, label=name)
+ax.set_xlabel('RL step'); ax.set_ylabel('reward = fraction of real fruit names'); ax.set_ylim(0, 1)
+ax.set_title('Learning from a checkable reward, mean of 3 seeds'); ax.legend()
+save(fig, '36_grpo.png')
 print('figures written to', OUT)

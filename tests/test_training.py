@@ -121,3 +121,13 @@ def test_best_possible_scores():
     best = best_possible()
     assert best['accuracy'] == pytest.approx(0.91)
     assert best['loss'] == pytest.approx(0.1439, abs=1e-4)
+
+def test_saved_and_loaded_model_still_has_its_parameters(tmp_path):
+    # pickle turns our Parameter back into a plain nn.Parameter; the loaded model must still find (and train) them
+    from models.example.model import MyGPT
+    model = MyGPT(max_seq_length=10, embed_dim=8, num_layers=1, num_heads=2)
+    model.save(tmp_path)
+    loaded = MyGPT.load(tmp_path / 'MyGPT.pkl')
+    assert [n for n, _ in loaded.named_parameters()] == [n for n, _ in model.named_parameters()]
+    assert len(list(loaded.parameters())) > 0
+    loaded.save(tmp_path / 'again')                     # configs() must still work for saving
