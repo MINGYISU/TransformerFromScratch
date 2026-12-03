@@ -1,22 +1,22 @@
-# I15 · Post-training, the complete picture
+# I26 · Post-training, the complete picture
 
 **Track: 🟡 Intermediate**
 
 > In one sentence: a chat assistant is a pretrained next-token predictor, taught the *format* of answering with SFT, then
 > taught *which answers are better* with preferences (RLHF or DPO) and with checkable rewards (RLVR) — and every step is
-> one of the small ideas in lessons I11–I14 and A01–A05.
+> one of the small ideas in lessons I23–I18 and A09–A13.
 
 ## The pipeline
 
 ```mermaid
 flowchart TB
     D["lots of text"] --> PT["1 · pretraining<br/>next-token prediction<br/>(lessons B17, I08)"]
-    PT --> SFT["2 · SFT / instruction tuning<br/>demonstrations, grade only the answer<br/>(lesson I14)"]
-    SFT --> PAIRS["people compare pairs of answers<br/>(lesson A02)"]
+    PT --> SFT["2 · SFT / instruction tuning<br/>demonstrations, grade only the answer<br/>(lesson I18)"]
+    SFT --> PAIRS["people compare pairs of answers<br/>(lesson A10)"]
     PAIRS --> RM["reward model<br/>Bradley-Terry"]
-    RM --> RLHF["3a · RLHF<br/>policy gradient + KL leash<br/>(lessons I13, A01, A03)"]
-    PAIRS --> DPO["3b · DPO<br/>loss directly on the pairs<br/>(lesson A04)"]
-    SFT --> RLVR["3c · RL with verifiable rewards<br/>GRPO, a checker as the reward<br/>(lesson A05)"]
+    RM --> RLHF["3a · RLHF<br/>policy gradient + KL leash<br/>(lessons I25, A09, A11)"]
+    PAIRS --> DPO["3b · DPO<br/>loss directly on the pairs<br/>(lesson A12)"]
+    SFT --> RLVR["3c · RL with verifiable rewards<br/>GRPO, a checker as the reward<br/>(lesson A13)"]
     RLHF --> A["assistant"]
     DPO --> A
     RLVR --> A
@@ -37,15 +37,15 @@ Real models usually do several of the stage-3 boxes, one after the other or mixe
 
 1. **Everything is "make some outputs more likely".** SFT does it with given answers, RL with the model's own answers weighted by
    an advantage, DPO with pairs. Under the hood it's always $\log \pi(\text{token})$, the same quantity as in cross-entropy ([lesson B09](../1_basic/09_cross_entropy.md)).
-2. **A baseline turns "good" into "better than usual".** Running average (I13), batch mean (A01), critic (A03), group (A05).
-3. **Stay close to where you started.** A reward model is only right near the answers it was trained on. The KL leash (A03), the
-   reference model inside DPO (A04), PPO's clipping (A03) — all keep the policy from wandering into nonsense that scores well.
-4. **Exploration.** RL only learns about answers it actually tries (I12). DPO never tries anything new (A04); RLVR depends on the model
-   *sometimes* getting it right (A05).
+2. **A baseline turns "good" into "better than usual".** Running average (I25), batch mean (A09), critic (A11), group (A13).
+3. **Stay close to where you started.** A reward model is only right near the answers it was trained on. The KL leash (A11), the
+   reference model inside DPO (A12), PPO's clipping (A11) — all keep the policy from wandering into nonsense that scores well.
+4. **Exploration.** RL only learns about answers it actually tries (I24). DPO never tries anything new (A12); RLVR depends on the model
+   *sometimes* getting it right (A13).
 
 ## Try it
 
-Run the whole pipeline on the fruit model in one go — every number in lessons I12–I14 and A01–A05 comes from here (about 3 minutes on a laptop CPU):
+Run the whole pipeline on the fruit model in one go — every number in lessons I24–I18 and A09–A13 comes from here (about 3 minutes on a laptop CPU):
 
 ```
 python -m models.rl.experiments
@@ -71,7 +71,7 @@ python lessons/figures/make_figures.py      # redraw the figures from the new re
 list of principles ("the constitution"). Cheaper and faster, and the principles are explicit — but the model's blind spots become
 the reward's blind spots.
 
-**References** (the papers behind lessons I11–I15 and A01–A05):
+**References** (the papers behind lessons I23–I26 and A09–A13):
 
 - Sutton, R. S., & Barto, A. G. (2018). *Reinforcement Learning: An Introduction* (2nd ed.). MIT Press. [free online](http://incompleteideas.net/book/the-book-2nd.html)
 - Williams, R. J. (1992). Simple statistical gradient-following algorithms for connectionist reinforcement learning. *Machine Learning*, 8. (REINFORCE)
@@ -86,4 +86,4 @@ the reward's blind spots.
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [I14 · Instruction tuning (SFT)](14_instruction_tuning.md)
+[Course map](../../README.md) · Prev: [I25 · Policy gradient (REINFORCE)](25_policy_gradient.md)

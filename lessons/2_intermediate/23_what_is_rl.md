@@ -1,4 +1,4 @@
-# I11 · What is reinforcement learning?
+# I23 · What is reinforcement learning?
 
 **Track: 🟡 Intermediate**
 
@@ -94,8 +94,8 @@ for turn in range(1000):
 print(policy.tolist(), total / 1000)                           # about 0.5 coins per pull
 ```
 
-The next two lessons teach the agent to do better: first by keeping score of each machine ([I12](12_bandits.md)),
-then by changing the policy's scores with gradients — the way an LLM learns ([I13](13_policy_gradient.md)).
+The next two lessons teach the agent to do better: first by keeping score of each machine ([I24](24_bandits.md)),
+then by changing the policy's scores with gradients — the way an LLM learns ([I25](25_policy_gradient.md)).
 
 ## Check yourself
 
@@ -120,9 +120,9 @@ The goal is to maximise the expected **return**, the sum of rewards over an epis
 J(\pi) = \mathbb{E}_{\pi} \Big[ \sum_{t} r_t \Big]
 ```
 
-Slot machines are the special case with one state and episodes of length 1. Text generation ([lesson A01](../3_advanced/01_text_generation_as_rl.md))
+Slot machines are the special case with one state and episodes of length 1. Text generation ([lesson A09](../3_advanced/09_text_generation_as_rl.md))
 is the case where the reward usually comes only at the very end.
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [I10 · MyGPT, the complete picture](10_mygpt_complete_picture.md) · Next: [I12 · Bandits: learning from rewards](12_bandits.md)
+[Course map](../../README.md) · Prev: [I22 · Contrastive learning (InfoNCE)](22_contrastive_learning.md) · Next: [I24 · Bandits: learning from rewards](24_bandits.md)

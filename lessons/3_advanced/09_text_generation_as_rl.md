@@ -1,4 +1,4 @@
-# A01 · Text generation as RL
+# A09 · Text generation as RL
 
 **Track: 🔴 Advanced**
 
@@ -9,14 +9,14 @@
 
 - **A language model is a next-token predictor.** At each step it turns scores into a probability for each token with [softmax](../1_basic/08_softmax.md), then samples one ([B18](../1_basic/18_generation.md)).
 - **Cross-entropy is $-\log p$ of the right token** ([B09](../1_basic/09_cross_entropy.md)), and training lowers it by following gradients ([B04](../1_basic/04_gradient_descent.md)).
-- **REINFORCE** ([I13](../2_intermediate/13_policy_gradient.md)) is the same loss with the model's *own* choice as the target, weighted by an advantage: $-A \log \pi(a)$.
-- **RL words** ([I11](../2_intermediate/11_what_is_rl.md)): agent, state, action, policy, episode, reward.
+- **REINFORCE** ([I25](../2_intermediate/25_policy_gradient.md)) is the same loss with the model's *own* choice as the target, weighted by an advantage: $-A \log \pi(a)$.
+- **RL words** ([I23](../2_intermediate/23_what_is_rl.md)): agent, state, action, policy, episode, reward.
 
 This lesson joins them: one action is a token, one episode is a whole word.
 
 ## The idea
 
-Map [lesson I11](../2_intermediate/11_what_is_rl.md)'s words onto our fruit model:
+Map [lesson I23](../2_intermediate/23_what_is_rl.md)'s words onto our fruit model:
 
 | RL | MyGPT writing a fruit name |
 |---|---|
@@ -34,7 +34,7 @@ token after token, so it's a product, and its log is a **sum** of the log-probab
 \log \pi(\text{word}) = \sum_t \log \pi(\text{token}_t \mid \text{tokens before } t)
 ```
 
-Then REINFORCE ([lesson I13](../2_intermediate/13_policy_gradient.md)) works unchanged, with the word as "the action":
+Then REINFORCE ([lesson I25](../2_intermediate/25_policy_gradient.md)) works unchanged, with the word as "the action":
 
 ```math
 \text{loss} = -A \cdot \log \pi(\text{word}) = -A \sum_t \log \pi(\text{token}_t \mid \dots), \qquad A = r - \text{average reward of the batch}
@@ -140,9 +140,9 @@ print(discounted_returns(torch.tensor([0., 0., 0., 1.]), gamma=0.9))   # [0.729,
 
 **Critics.** A batch average is a crude baseline: some prompts are just easier than others. **Actor-critic** methods train a
 second network, the **critic** or **value model**, to predict the expected return from each state, and use
-$A_t = G_t - V(\text{state}_t)$. That's what PPO-based RLHF does ([lesson A03](03_rlhf.md)); GRPO ([lesson A05](05_grpo_and_verifiable_rewards.md))
+$A_t = G_t - V(\text{state}_t)$. That's what PPO-based RLHF does ([lesson A11](11_rlhf.md)); GRPO ([lesson A13](13_grpo_and_verifiable_rewards.md))
 avoids the critic by comparing several answers to the same prompt instead.
 </details>
 
 ---
-[Course map](../../README.md) · Next: [A02 · Reward models: learning from preferences](02_reward_models.md)
+[Course map](../../README.md) · Prev: [A08 · CLIP: text and images in the same space](08_clip_embeddings.md) · Next: [A10 · Reward models: learning from preferences](10_reward_models.md)

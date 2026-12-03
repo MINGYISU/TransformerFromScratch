@@ -79,5 +79,9 @@ vectors by an angle that depends on the position. Then the attention score betwe
 tokens depends only on how far apart they are.
 </details>
 
+## Go further
+
+🟡 Modern models do not add a position table; they rotate queries and keys: [RoPE (I15)](../2_intermediate/15_rope.md).
+
 ---
 [Course map](../../README.md) · Prev: [B11 · Token embeddings](11_token_embeddings.md) · Next: [B13 · Attention](13_attention.md)

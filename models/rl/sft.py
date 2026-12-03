@@ -1,5 +1,5 @@
 """Instruction tuning (SFT): teach the fruit model to answer a request, e.g. "red:" -> "cherry".
-The trick: train on (instruction, answer) pairs and only grade the answer. See lessons/2_intermediate/14_instruction_tuning.md.
+The trick: train on (instruction, answer) pairs and only grade the answer. See lessons/2_intermediate/18_instruction_tuning.md.
 """
 import random
 import torch

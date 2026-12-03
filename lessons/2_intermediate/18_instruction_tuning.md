@@ -1,4 +1,4 @@
-# I14 · Instruction tuning (SFT)
+# I18 · Instruction tuning (SFT)
 
 **Track: 🟡 Intermediate**
 
@@ -119,11 +119,11 @@ tokens are graded.
 **The limit of SFT.** SFT can only copy the demonstrations. It needs people to *write* great answers — slow and expensive —
 and it can't learn "this answer is better than that one", only "this is *an* answer". The next lessons learn from
 **comparisons** instead: much easier for people to give, and they tell the model which direction is better
-([33 · Reward models](../3_advanced/02_reward_models.md)).
+([33 · Reward models](../3_advanced/10_reward_models.md)).
 
 **LoRA.** Fine-tuning all weights of a big model is costly. LoRA freezes them and trains small extra matrices instead —
 a topic for the advanced track.
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [I13 · Policy gradient (REINFORCE)](13_policy_gradient.md) · Next: [I15 · Post-training, the complete picture](15_post_training_complete_picture.md)
+[Course map](../../README.md) · Prev: [I17 · The modern block: MyGPT becomes LLaMA](17_modern_block.md) · Next: [I19 · Packing and batch arithmetic](19_packing_and_batches.md)

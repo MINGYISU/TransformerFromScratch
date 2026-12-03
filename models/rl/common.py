@@ -1,4 +1,4 @@
-"""Shared helpers for the reinforcement-learning lessons (I11-I15, A01-A05): load a trained MyGPT,
+"""Shared helpers for the reinforcement-learning lessons (I23-I26, A09-A13): load a trained MyGPT,
 let it write fruit names, and score what it wrote.
 """
 import copy

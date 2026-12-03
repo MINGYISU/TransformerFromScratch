@@ -1,5 +1,5 @@
 """A reward model: a copy of MyGPT whose output is ONE number per text instead of next-token scores.
-Trained on Captain Arr's choices with the Bradley-Terry loss. See lessons/3_advanced/02_reward_models.md.
+Trained on Captain Arr's choices with the Bradley-Terry loss. See lessons/3_advanced/10_reward_models.md.
 """
 import copy
 import random

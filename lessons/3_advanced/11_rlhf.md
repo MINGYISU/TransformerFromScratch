@@ -1,4 +1,4 @@
-# A03 · RLHF: reinforcement learning from human feedback
+# A11 · RLHF: reinforcement learning from human feedback
 
 **Track: 🔴 Advanced**
 
@@ -7,9 +7,9 @@
 
 ## Before we start: a quick recap
 
-- **The RL loop** ([I13](../2_intermediate/13_policy_gradient.md), [A01](01_text_generation_as_rl.md)): sample answers, score them, make high-advantage answers more likely, with a baseline to cut the noise.
-- **A reward model** ([A02](02_reward_models.md)) turns people's choices into a score $r(y)$, and it is only reliable near answers it has seen.
-- **SFT** ([I14](../2_intermediate/14_instruction_tuning.md)) gives us the starting model, which we freeze as the *reference* $\pi_{\text{ref}}$.
+- **The RL loop** ([I25](../2_intermediate/25_policy_gradient.md), [A09](09_text_generation_as_rl.md)): sample answers, score them, make high-advantage answers more likely, with a baseline to cut the noise.
+- **A reward model** ([A10](10_reward_models.md)) turns people's choices into a score $r(y)$, and it is only reliable near answers it has seen.
+- **SFT** ([I18](../2_intermediate/18_instruction_tuning.md)) gives us the starting model, which we freeze as the *reference* $\pi_{\text{ref}}$.
 - **KL divergence** measures how far one probability distribution has moved from another, $\sum p \log \frac{p}{q}$. It is 0 when they are equal.
 
 ## The idea
@@ -18,9 +18,9 @@ We have every piece:
 
 ```mermaid
 flowchart LR
-    P["pretrained model<br/>(lesson I08)"] --> S["SFT model<br/>(lesson I14)"]
-    S --> W["writes pairs of answers"] --> H["people choose<br/>(Captain Arr)"] --> R["reward model<br/>(lesson A02)"]
-    S --> RL["RL: policy writes, reward model scores,<br/>REINFORCE / PPO updates (lesson A01)"]
+    P["pretrained model<br/>(lesson I08)"] --> S["SFT model<br/>(lesson I18)"]
+    S --> W["writes pairs of answers"] --> H["people choose<br/>(Captain Arr)"] --> R["reward model<br/>(lesson A10)"]
+    S --> RL["RL: policy writes, reward model scores,<br/>REINFORCE / PPO updates (lesson A09)"]
     R --> RL
     RL --> F["RLHF model"]
 ```
@@ -31,7 +31,7 @@ The obvious plan: RL with the reward model's score as the reward. Let's see what
 
 ### Reward hacking
 
-The reward model is only a **guess** of what the captain likes, and [lesson A02](02_reward_models.md) showed it gives high scores
+The reward model is only a **guess** of what the captain likes, and [lesson A10](10_reward_models.md) showed it gives high scores
 to things it never saw, like `rrrrrr`. RL is a very good searcher. It finds those blind spots:
 
 | after 200 RL steps, no leash | the policy writes |
@@ -73,7 +73,7 @@ Back at $p = q$ it would be exactly 0. Summed over a 6-token word, a policy that
 
 ## Code
 
-[`modules/rl.py`](../../modules/rl.py) and `rl_train` in [`models/rl/rl_text.py`](../../models/rl/rl_text.py), simplified — it's lesson A01's loop plus the leash:
+[`modules/rl.py`](../../modules/rl.py) and `rl_train` in [`models/rl/rl_text.py`](../../models/rl/rl_text.py), simplified — it's lesson A09's loop plus the leash:
 
 ```python
 import random
@@ -111,7 +111,7 @@ The by-hand KL:
 print(kl_divergence(torch.log(torch.tensor([0.9, 0.1])), torch.log(torch.tensor([0.5, 0.5]))))   # 0.368
 ```
 
-Train a reward model ([lesson A02](02_reward_models.md)), then run RL without and with a leash:
+Train a reward model ([lesson A10](10_reward_models.md)), then run RL without and with a leash:
 
 ```python
 from models.rl.common import load_model
@@ -179,11 +179,11 @@ old, new = torch.log(torch.tensor([0.5])), torch.log(torch.tensor([1.0]))
 print(ppo_clip_loss(new, old, torch.tensor([1.0])))          # -1.2: the gain stops at ratio 1.2
 ```
 
-**Value model.** InstructGPT-style RLHF (Ouyang et al. 2022) uses PPO with a **critic** ([lesson A01](01_text_generation_as_rl.md))
+**Value model.** InstructGPT-style RLHF (Ouyang et al. 2022) uses PPO with a **critic** ([lesson A09](09_text_generation_as_rl.md))
 to estimate the advantage per token, and puts the KL into the reward ($r - \beta \log \frac{\pi}{\pi_{\text{ref}}}$ per token) instead
 of into the loss. That's four big models in memory at once: policy, reference, reward model, critic. The next two lessons drop
-some of them: DPO drops the reward model *and* the RL loop ([A04](04_dpo.md)); GRPO drops the critic ([A05](05_grpo_and_verifiable_rewards.md)).
+some of them: DPO drops the reward model *and* the RL loop ([A12](12_dpo.md)); GRPO drops the critic ([A13](13_grpo_and_verifiable_rewards.md)).
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [A02 · Reward models: learning from preferences](02_reward_models.md) · Next: [A04 · DPO: preferences without RL](04_dpo.md)
+[Course map](../../README.md) · Prev: [A10 · Reward models: learning from preferences](10_reward_models.md) · Next: [A12 · DPO: preferences without RL](12_dpo.md)

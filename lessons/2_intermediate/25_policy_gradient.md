@@ -1,4 +1,4 @@
-# I13 · Policy gradient (REINFORCE)
+# I25 · Policy gradient (REINFORCE)
 
 **Track: 🟡 Intermediate**
 
@@ -8,7 +8,7 @@
 
 ## The idea
 
-[Lesson I12](12_bandits.md) kept a table of averages. That's fine for 3 machines, but an LLM has to choose among
+[Lesson I24](24_bandits.md) kept a table of averages. That's fine for 3 machines, but an LLM has to choose among
 87 tokens after *every possible text* — far too many situations for a table. An LLM is a **policy**: scores → softmax →
 probabilities. So let's learn the way we always do: change the scores with gradients.
 
@@ -136,4 +136,4 @@ add a small reward for staying uncertain: $\text{loss} - c \cdot H(\pi)$, where 
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [I12 · Bandits: learning from rewards](12_bandits.md) · Next: [I14 · Instruction tuning (SFT)](14_instruction_tuning.md)
+[Course map](../../README.md) · Prev: [I24 · Bandits: learning from rewards](24_bandits.md) · Next: [I26 · Post-training, the complete picture](26_post_training_complete_picture.md)

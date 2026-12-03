@@ -1,4 +1,4 @@
-# A05 · GRPO and verifiable rewards
+# A13 · GRPO and verifiable rewards
 
 **Track: 🔴 Advanced**
 
@@ -8,16 +8,16 @@
 
 ## Before we start: a quick recap
 
-- **A baseline** makes REINFORCE far less noisy ([I13](../2_intermediate/13_policy_gradient.md)); in PPO-style RLHF it is a learned critic ([A03](03_rlhf.md)).
-- **Reward models are guesses**, and RL exploits their blind spots ([A02](02_reward_models.md), [A03](03_rlhf.md)); DPO ([A04](04_dpo.md)) removes the RL loop, and never tries new answers.
-- **Exploration** ([I12](../2_intermediate/12_bandits.md)): RL only learns from answers the model actually tries.
-- **The KL leash** ([A03](03_rlhf.md)) keeps the policy near its reference model.
+- **A baseline** makes REINFORCE far less noisy ([I25](../2_intermediate/25_policy_gradient.md)); in PPO-style RLHF it is a learned critic ([A11](11_rlhf.md)).
+- **Reward models are guesses**, and RL exploits their blind spots ([A10](10_reward_models.md), [A11](11_rlhf.md)); DPO ([A12](12_dpo.md)) removes the RL loop, and never tries new answers.
+- **Exploration** ([I24](../2_intermediate/24_bandits.md)): RL only learns from answers the model actually tries.
+- **The KL leash** ([A11](11_rlhf.md)) keeps the policy near its reference model.
 
 ## The idea
 
 ### Verifiable rewards
 
-Reward models ([lesson A02](02_reward_models.md)) are guesses, and RL finds their blind spots ([lesson A03](03_rlhf.md)). But for many tasks
+Reward models ([lesson A10](10_reward_models.md)) are guesses, and RL finds their blind spots ([lesson A11](11_rlhf.md)). But for many tasks
 we don't need a guess — we can **check**:
 
 | task | the checker |
@@ -32,7 +32,7 @@ check their work and try again — because that's what led to more correct final
 
 ### GRPO: the group is the baseline
 
-A baseline makes REINFORCE far less noisy ([lesson I13](../2_intermediate/13_policy_gradient.md)). PPO-style RLHF uses a whole second network, the critic,
+A baseline makes REINFORCE far less noisy ([lesson I25](../2_intermediate/25_policy_gradient.md)). PPO-style RLHF uses a whole second network, the critic,
 as the baseline. **Group Relative Policy Optimisation** (Shao et al., 2024) is simpler: for each question, sample a **group** of $G$
 answers, and compare each answer with its own group:
 
@@ -93,7 +93,7 @@ The by-hand groups:
 print(group_advantages(torch.tensor([[1., 0., 0., 1.], [1., 1., 1., 1.]])))   # [.87, -.87, -.87, .87] and [0, 0, 0, 0]
 ```
 
-A half-trained model ([lesson A01](01_text_generation_as_rl.md)) practises spelling with GRPO:
+A half-trained model ([lesson A09](09_text_generation_as_rl.md)) practises spelling with GRPO:
 
 ```python
 from models.example.train import train
@@ -119,7 +119,7 @@ print('after GRPO:', spelling(model))
 | | real fruit names (prompt = 2 letters) | KL per word from the start |
 |---|---|---|
 | before | 0.38 | 0 |
-| REINFORCE, batch-average baseline ([lesson A01](01_text_generation_as_rl.md)) | 0.82 | 0.93 |
+| REINFORCE, batch-average baseline ([lesson A09](09_text_generation_as_rl.md)) | 0.82 | 0.93 |
 | GRPO, groups of 8 | 0.81 | 0.82 |
 | GRPO + KL leash ($\beta = 0.05$) | **0.83** | **0.69** |
 
@@ -143,7 +143,7 @@ With a verifiable reward there's no reward model to hack, so a small $\beta$ suf
 
 <details><summary>Going deeper: the full GRPO objective, and reasoning models</summary>
 
-The real GRPO loss is PPO's clipped objective ([lesson A03](03_rlhf.md)) with group advantages, averaged over the tokens of each answer,
+The real GRPO loss is PPO's clipped objective ([lesson A11](11_rlhf.md)) with group advantages, averaged over the tokens of each answer,
 plus a KL term to the reference model:
 
 ```math
@@ -160,4 +160,4 @@ it teaches truly new ones — which is why a decent pretrained and SFT model com
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [A04 · DPO: preferences without RL](04_dpo.md)
+[Course map](../../README.md) · Prev: [A12 · DPO: preferences without RL](12_dpo.md) · Next: [A14 · DPO and its relatives: IPO, SimPO, and likelihood displacement](14_dpo_variants.md)

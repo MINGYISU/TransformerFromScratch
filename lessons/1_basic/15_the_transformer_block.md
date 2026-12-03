@@ -91,3 +91,6 @@ Attention moves information between tokens. The feed-forward network works on ea
 [LayerNorm (I05)](../2_intermediate/05_layer_norm.md) ·
 [residuals and the feed-forward network (I06)](../2_intermediate/06_residual_and_feed_forward.md) ·
 [the block, line by line (I07)](../2_intermediate/07_transformer_block.md).
+
+---
+[Course map](../../README.md) · Prev: [B14 · Masks](14_masks.md) · Next: [B16 · Assembling GPT](16_assemble_gpt.md)

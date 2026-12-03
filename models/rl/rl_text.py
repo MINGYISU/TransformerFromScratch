@@ -1,4 +1,4 @@
-"""Policy-gradient training for MyGPT (lessons A01, A03, A05): write words, score them, make good words more likely.
+"""Policy-gradient training for MyGPT (lessons A09, A11, A13): write words, score them, make good words more likely.
 
 One loop covers three lessons:
     REINFORCE (31):  advantage = reward - mean reward of the batch
@@ -12,7 +12,8 @@ from modules.rl import reinforce_loss, group_advantages, kl_divergence
 from models.rl.common import FIRST_LETTERS, sample, completion_log_probs, frozen_copy
 
 def rl_train(model, reward_fn, steps: int=150, batch_size: int=64, lr: float=1e-3, beta: float=0.0,
-             group_size: int=None, prompts: list=FIRST_LETTERS, seed: int=0, log_every: int=10, verbose: bool=False):
+             group_size: int=None, prompts: list=FIRST_LETTERS, seed: int=0, log_every: int=10, verbose: bool=False,
+             max_new_tokens: int=12):
     """Train `model` in place.
     reward_fn: list of words -> tensor of rewards [B]
     Returns the history: a list of {'step', 'reward', 'kl', 'words'} every log_every steps.
@@ -29,7 +30,7 @@ def rl_train(model, reward_fn, steps: int=150, batch_size: int=64, lr: float=1e-
             batch_prompts = [rng.choice(prompts) for _ in range(batch_size)]
         prompt_len = len(batch_prompts[0])
 
-        ids, words = sample(model, batch_prompts)              # 1. act
+        ids, words = sample(model, batch_prompts, max_new_tokens)              # 1. act
         rewards = torch.as_tensor(reward_fn(words), dtype=torch.float).detach()   # 2. get scored
         if group_size:
             advantages = group_advantages(rewards.view(-1, group_size)).view(-1)

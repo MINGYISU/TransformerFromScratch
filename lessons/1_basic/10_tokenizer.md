@@ -86,5 +86,9 @@ print(best)    # ('l', 'o') — appears 3 times, becomes the new token 'lo'
 Repeat that ~50,000 times and you get GPT-2's vocabulary, where common words are a single token.
 </details>
 
+## Go further
+
+🟡 One token per character makes long sequences. How GPT-2 and LLaMA build their vocabulary from frequent letter pairs: [subword tokenizers, BPE (I12)](../2_intermediate/12_bpe_tokenizer.md).
+
 ---
 [Course map](../../README.md) · Prev: [B09 · Cross-entropy loss](09_cross_entropy.md) · Next: [B11 · Token embeddings](11_token_embeddings.md)

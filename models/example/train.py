@@ -55,19 +55,20 @@ def evaluate(model) -> dict:
 
 def train(steps=2000, batch_size=8, embed_dim=32, num_layers=2, num_heads=2,
           max_lr=3e-3, warmup_steps=100, schedule=True, optimizer='adamw', weight_decay=0.01, clip=1.0,
-          seed=0, eval_every=200, verbose=True, save_dir='models/saved_models'):
+          seed=0, eval_every=200, verbose=True, save_dir='models/saved_models', model_class=MyGPT, **model_kwargs):
     """Train MyGPT on fruit names. Everything here is our own code (see lessons/2_intermediate/08 and 09).
     Every setting is a parameter, so we can experiment with it:
         batch_size, embed_dim, num_layers, num_heads   - data per step and model size
         max_lr, warmup_steps, schedule                 - learning rate (schedule=False: constant max_lr)
         optimizer ('adamw' or 'sgd'), weight_decay     - how to step
         clip                                           - max gradient length (None = no clipping)
+        model_class, **model_kwargs                    - which model to train, and its extra settings (e.g. ModernGPT, norm='layer')
     The evaluation results (every eval_every steps) are kept in model.history.
     """
     torch.manual_seed(seed)
     random.seed(seed)
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    model = MyGPT(max_seq_length=100, embed_dim=embed_dim, num_layers=num_layers, num_heads=num_heads).to(device)
+    model = model_class(max_seq_length=100, embed_dim=embed_dim, num_layers=num_layers, num_heads=num_heads, **model_kwargs).to(device)
     if optimizer == 'adamw':
         opt = AdamW(model.parameters(), lr=max_lr, weight_decay=weight_decay)
     else:

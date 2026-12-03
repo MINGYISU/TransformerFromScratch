@@ -2511,7 +2511,7 @@
     0.6726452905811623,
     0.6727
    ],
-   "REINFORCE (lesson I13)": [
+   "REINFORCE (lesson I25)": [
     0.5,
     0.45,
     0.44999999999999996,
@@ -3020,7 +3020,7 @@
    "\u03b5-greedy (\u03b5 = 0.3)": 0.6301,
    "UCB": 0.6109,
    "Thompson sampling": 0.6727,
-   "REINFORCE (lesson I13)": 0.6628000000000001
+   "REINFORCE (lesson I25)": 0.6628000000000001
   },
   "best_possible": 0.7
  },

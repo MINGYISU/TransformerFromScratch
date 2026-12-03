@@ -89,4 +89,4 @@ softmax returns `nan`. The causal mask never does that, since every token can se
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [B13 · Attention](13_attention.md) · Next: [15_the_transformer_block.md](15_the_transformer_block.md)
+[Course map](../../README.md) · Prev: [B13 · Attention](13_attention.md) · Next: [B15 · The transformer block](15_the_transformer_block.md)

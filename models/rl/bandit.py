@@ -1,4 +1,4 @@
-"""Slot machines ("multi-armed bandits"): the smallest reinforcement-learning problem (lessons I11-I13).
+"""Slot machines ("multi-armed bandits"): the smallest reinforcement-learning problem (lessons I23-I25).
 
 Each machine pays 1 coin with its own hidden probability. Which one should you play?
 """

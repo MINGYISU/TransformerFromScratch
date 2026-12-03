@@ -165,3 +165,43 @@ def mha(
 
     # final output projection
     return linear(x, weight=W_out, bias=b_out)
+
+# ---------- the pieces of modern LLMs (LLaMA, Qwen, DeepSeek): see lessons I14-I17 ----------
+
+def silu(x: torch.Tensor) -> torch.Tensor:
+    """x * sigmoid(x): a smooth ReLU, also called swish."""
+    return x * torch.sigmoid(x)
+
+def rms_norm(x: torch.Tensor, weight: torch.Tensor, eps: float=1e-6) -> torch.Tensor:
+    """RMSNorm: divide by the root-mean-square of the features. No mean subtraction, no bias.
+    x [..., features], weight [features]. See lessons/2_intermediate/14_rmsnorm.md.
+    """
+    rms = torch.rsqrt(x.pow(2).mean(dim=-1, keepdim=True) + eps)
+    return weight * x * rms
+
+def rope_cos_sin(positions: torch.Tensor, head_dim: int, base: float=10000.0):
+    """The rotation angles for rotary position embeddings. positions [T] -> cos, sin of shape [T, head_dim].
+    Feature pair i (i = 0 .. head_dim/2 - 1) rotates by angle  position * base^(-2i/head_dim):
+    fast-turning pairs tell neighbours apart, slow-turning pairs tell far-away tokens apart.
+    """
+    freqs = base ** (-torch.arange(0, head_dim, 2, dtype=torch.float) / head_dim)       # [head_dim/2]
+    angles = positions.float()[:, None] * freqs[None, :]                                  # [T, head_dim/2]
+    angles = torch.cat([angles, angles], dim=-1)                                          # [T, head_dim]
+    return angles.cos(), angles.sin()
+
+def rotate_half(x: torch.Tensor) -> torch.Tensor:
+    """(x1, x2) -> (-x2, x1), where x1 and x2 are the two halves of the last dimension."""
+    half = x.shape[-1] // 2
+    return torch.cat([-x[..., half:], x[..., :half]], dim=-1)
+
+def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    """Rotate each (x_i, x_{i+half}) pair of every query/key vector by its position's angle.
+    x [..., T, head_dim], cos/sin [T, head_dim]. See lessons/2_intermediate/15_rope.md.
+    """
+    return x * cos + rotate_half(x) * sin
+
+def swiglu(x: torch.Tensor, W_gate: torch.Tensor, W_up: torch.Tensor, W_down: torch.Tensor) -> torch.Tensor:
+    """Gated feed-forward: down( silu(gate(x)) * up(x) ). Weights are [out, in]; no biases.
+    See lessons/2_intermediate/16_swiglu.md.
+    """
+    return linear(silu(linear(x, W_gate)) * linear(x, W_up), W_down)

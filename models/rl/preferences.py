@@ -1,4 +1,4 @@
-"""Captain Arr, our pretend human labeller (lessons A02-A04).
+"""Captain Arr, our pretend human labeller (lessons A10-A12).
 
 The captain is stocking his ship and wants fruit — and, being a pirate, he loves the letter 'r'.
 He can't give a score from 1 to 10, but show him two words and he'll point at the one he likes better:

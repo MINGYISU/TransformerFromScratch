@@ -1,4 +1,4 @@
-# A04 · DPO: preferences without RL
+# A12 · DPO: preferences without RL
 
 **Track: 🔴 Advanced**
 
@@ -8,14 +8,14 @@
 
 ## Before we start: a quick recap
 
-- **The RLHF objective** ([A03](03_rlhf.md)): maximise reward, minus $\beta\,\text{KL}(\pi\,\|\,\pi_{\text{ref}})$ so the policy stays close to the reference.
-- **The Bradley–Terry loss** ([A02](02_reward_models.md)): $-\log\sigma(r_{\text{chosen}} - r_{\text{rejected}})$ trains a score from "which is better?" pairs.
-- **The log-probability of a whole answer** is the sum of its token log-probabilities ([A01](01_text_generation_as_rl.md)).
+- **The RLHF objective** ([A11](11_rlhf.md)): maximise reward, minus $\beta\,\text{KL}(\pi\,\|\,\pi_{\text{ref}})$ so the policy stays close to the reference.
+- **The Bradley–Terry loss** ([A10](10_reward_models.md)): $-\log\sigma(r_{\text{chosen}} - r_{\text{rejected}})$ trains a score from "which is better?" pairs.
+- **The log-probability of a whole answer** is the sum of its token log-probabilities ([A09](09_text_generation_as_rl.md)).
 - **Why RLHF is heavy:** a reward model, sampling in the training loop, and a careful leash. DPO asks which of those we can remove.
 
 ## The idea
 
-RLHF ([lesson A03](03_rlhf.md)) works, but it's a lot of machinery: train a reward model, then keep generating text,
+RLHF ([lesson A11](11_rlhf.md)) works, but it's a lot of machinery: train a reward model, then keep generating text,
 scoring it, and doing RL with a leash. **Direct Preference Optimisation** (Rafailov et al., 2023) asks: can we skip to the end?
 
 The RLHF goal was: high reward, but stay close to $\pi_{\text{ref}}$:
@@ -37,7 +37,7 @@ r(y) = \beta \log \frac{\pi^*(y)}{\pi_{\text{ref}}(y)} + \beta \log Z
 ```
 
 So **every policy defines a reward**: how much more likely it makes an answer than the reference model did. Put that reward into
-the Bradley–Terry loss of [lesson A02](02_reward_models.md) — the $\beta \log Z$ is the same for both answers and cancels — and we get a loss on the policy itself:
+the Bradley–Terry loss of [lesson A10](10_reward_models.md) — the $\beta \log Z$ is the same for both answers and cancels — and we get a loss on the policy itself:
 
 ```math
 \text{loss}_{\text{DPO}} = -\log \sigma\Big( \beta \Big[ \underbrace{\log \tfrac{\pi(y_{\text{chosen}})}{\pi_{\text{ref}}(y_{\text{chosen}})}}_{\text{how much the chosen answer gained}} - \underbrace{\log \tfrac{\pi(y_{\text{rejected}})}{\pi_{\text{ref}}(y_{\text{rejected}})}}_{\text{how much the rejected one gained}} \Big] \Big)
@@ -53,7 +53,7 @@ $\beta = 0.5$. At the start $\pi = \pi_{\text{ref}}$, both gains are 0: loss $= 
 After some training, $\log \pi(\texttt{cherry})$ went **up** by 1 and $\log \pi(\texttt{coconut})$ went **down** by 1:
 loss $= -\log \sigma(0.5 \cdot (1 - (-1))) = -\log \sigma(1) = -\log 0.73 = 0.31$.
 
-The log-probabilities of whole words are the sums of token log-probabilities from [lesson A01](01_text_generation_as_rl.md).
+The log-probabilities of whole words are the sums of token log-probabilities from [lesson A09](09_text_generation_as_rl.md).
 
 ## Code
 
@@ -87,7 +87,7 @@ def train_dpo(policy, pairs, steps=100, batch_size=32, lr=1e-4, beta=0.5):
         opt.step()
 ```
 
-Compare with lesson A03's loop: no `sample`, no reward model. Just a fixed dataset of pairs, like ordinary supervised training.
+Compare with lesson A11's loop: no `sample`, no reward model. Just a fixed dataset of pairs, like ordinary supervised training.
 
 ## Try it
 
@@ -109,12 +109,12 @@ print(f"after DPO: r's per word {result['r_per_word']:.2f}, real fruit {result['
 
 ## Results
 
-The same 256 pairs as the reward model in lesson A02, $\beta = 0.5$, 200 steps, mean of 3 seeds (`python -m models.rl.experiments`):
+The same 256 pairs as the reward model in lesson A10, $\beta = 0.5$, 200 steps, mean of 3 seeds (`python -m models.rl.experiments`):
 
 | | r's per word | real fruit | seconds | samples |
 |---|---|---|---|---|
 | before | 0.36 | 100% | — | apple berry coconut date fig guava kiwi lime melon orange pear |
-| RLHF, β = 1 ([lesson A03](03_rlhf.md)) | 0.64 | 99% | 5.2 + reward model | appr berry cherry date fig grape kiwi lime melon orange pear |
+| RLHF, β = 1 ([lesson A11](11_rlhf.md)) | 0.64 | 99% | 5.2 + reward model | appr berry cherry date fig grape kiwi lime melon orange pear |
 | **DPO**, lr = 1e-4 | **0.68** | 88% | **2.7** | appple berry corry date fig grape kiwi lime meer orange pear |
 | DPO, lr = 3e-4 | 0.74 | 70% | 2.8 | apppe berry corry date fig grape kiwi lime meer orange pear |
 | DPO, lr = 1e-3 | 0.78 | 63% | 2.6 | apppe berre corry dlum fiwi grape kiwi lime meer orange pear |
@@ -131,7 +131,7 @@ more words than RLHF with a short leash (88% vs 99% real fruit), and the higher 
 
 1. $\ln 2 \approx 0.69$: the policy equals the reference, so both "gains" are 0 and $\sigma(0) = 0.5$.
 2. It only learns about answers that appear in the pairs. It can push probability towards answers that were never
-   graded at all (like `corry`). RL methods at least write new answers and get them scored — though, as lesson A03 showed,
+   graded at all (like `corry`). RL methods at least write new answers and get them scored — though, as lesson A11 showed,
    that only helps if the reward actually punishes them.
 </details>
 
@@ -145,7 +145,7 @@ $\pi(y)$ to zero (with $\sum_y \pi(y) = 1$) gives $\log \pi(y) = \log \pi_{\text
 push the **rejected** answer's probability towards zero. That probability has to go somewhere: some of it lands on the chosen
 answer, some on words that appear in **no** pair — like `meer`, a mix of `melon` and r's. Nothing in DPO ever checks those
 words. (RLHF does score its own new words, but our reward model likes r's too much to punish `meer` — RLHF with a loose
-leash wrote `meer` and `corry` as well, see [lesson A03](03_rlhf.md).) A smaller learning rate, a larger $\beta$, or mixing in a little
+leash wrote `meer` and `corry` as well, see [lesson A11](11_rlhf.md).) A smaller learning rate, a larger $\beta$, or mixing in a little
 supervised loss on the chosen answers all help.
 
 **Relatives.** IPO (a different loss that doesn't push gaps to infinity), KTO (needs only "good" / "bad" labels, not pairs),
@@ -153,4 +153,4 @@ and **online / iterative DPO**: generate fresh pairs with the current policy, la
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [A03 · RLHF: reinforcement learning from human feedback](03_rlhf.md) · Next: [A05 · GRPO and verifiable rewards](05_grpo_and_verifiable_rewards.md)
+[Course map](../../README.md) · Prev: [A11 · RLHF: reinforcement learning from human feedback](11_rlhf.md) · Next: [A13 · GRPO and verifiable rewards](13_grpo_and_verifiable_rewards.md)

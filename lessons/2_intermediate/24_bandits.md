@@ -1,4 +1,4 @@
-# I12 · Bandits: learning from rewards
+# I24 · Bandits: learning from rewards
 
 **Track: 🟡 Intermediate**
 
@@ -7,7 +7,7 @@
 
 ## The idea
 
-Back to the three slot machines of [lesson I11](11_what_is_rl.md) (they pay with hidden probabilities 0.3, 0.5, 0.7).
+Back to the three slot machines of [lesson I23](23_what_is_rl.md) (they pay with hidden probabilities 0.3, 0.5, 0.7).
 The simplest plan: remember the **average reward** of each machine, and play the one with the best average.
 
 The catch: you only learn about machines you actually play. If the first pulls are unlucky, a good machine
@@ -81,7 +81,7 @@ Averaged over 20 runs of 500 pulls ([`models/rl/experiments.py`](../../models/rl
 | ε-greedy ($\varepsilon = 0.3$) | 0.63 — finds the best faster, but wastes more pulls exploring |
 | UCB (Going deeper) | 0.61 |
 | Thompson sampling (Going deeper) | **0.67** |
-| REINFORCE ([lesson I13](13_policy_gradient.md)) | 0.66 |
+| REINFORCE ([lesson I25](25_policy_gradient.md)) | 0.66 |
 
 This is the **exploration–exploitation trade-off**, and it never goes away: an LLM in RL can only learn from
 answers it actually writes. If it never tries a good kind of answer, no reward will ever tell it about it.
@@ -124,4 +124,4 @@ print(round(sum(ucb(Bandit(seed=0))['rewards']) / 500, 2), round(sum(thompson(Ba
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [I11 · What is reinforcement learning?](11_what_is_rl.md) · Next: [I13 · Policy gradient (REINFORCE)](13_policy_gradient.md)
+[Course map](../../README.md) · Prev: [I23 · What is reinforcement learning?](23_what_is_rl.md) · Next: [I25 · Policy gradient (REINFORCE)](25_policy_gradient.md)

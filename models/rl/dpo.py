@@ -1,5 +1,5 @@
 """DPO: learn Captain Arr's taste straight from his choices — no reward model, no sampling during training.
-See lessons/3_advanced/04_dpo.md.
+See lessons/3_advanced/12_dpo.md.
 """
 import random
 import torch

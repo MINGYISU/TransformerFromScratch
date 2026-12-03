@@ -5,6 +5,7 @@ from modules.module import (
     TransformerBlock, 
     LayerNorm)
 from modules.function import softmax
+from modules.sampling import next_token_probs
 from models.example.tokenizer import MyGptTokenizer
 from typing import List, Union
 import torch
@@ -97,6 +98,9 @@ class MyGPT(Module):
             max_new_tokens: int=30, 
             eos_token_id: int=None,
             greedy: bool=False,
+            temperature: float=1.0,
+            top_k: int=None,
+            top_p: float=None,
     ) -> torch.Tensor:
         """Auto-regressive generation
         Args:
@@ -104,6 +108,7 @@ class MyGPT(Module):
             max_new_tokens: int, number of tokens to generate
             eos_token_id: int, token ID for end-of-sequence (optional)
             greedy: bool, always pick the most likely token instead of sampling (same output every time)
+            temperature, top_k, top_p: how to reshape the probabilities before sampling (see modules/sampling.py)
         Returns:
             generated_ids: torch.Tensor of shape [batch size, sequence length + max_new_tokens]
         """
@@ -125,7 +130,7 @@ class MyGPT(Module):
             logits = logits[:, -1, :]  # [B, T, V] -> [B, V]
 
             # sample from the distribution, ie, get next token id
-            probs = softmax(logits)  # [B, V]
+            probs = next_token_probs(logits, temperature, top_k, top_p)  # [B, V]
             if greedy:
                 next_token_ids = probs.argmax(dim=-1, keepdim=True)  # [B, 1]
             else:

@@ -89,7 +89,7 @@ the output looks like that token's own embedding. Many larger models use a separ
 
 ## Go further
 
-🟡 See every box of the famous transformer figure mapped to our code: [MyGPT, the complete picture (I10)](../2_intermediate/10_mygpt_complete_picture.md).
+🟡 See every box of the famous transformer figure mapped to our code: [MyGPT, the complete picture (I10)](../2_intermediate/10_mygpt_complete_picture.md), and how LLaMA-style models differ: [the modern block (I17)](../2_intermediate/17_modern_block.md).
 
 ---
-[Course map](../../README.md) · Prev: [15_the_transformer_block.md](15_the_transformer_block.md) · Next: [B17 · Next-token training](17_next_token_training.md)
+[Course map](../../README.md) · Prev: [B15 · The transformer block](15_the_transformer_block.md) · Next: [B17 · Next-token training](17_next_token_training.md)

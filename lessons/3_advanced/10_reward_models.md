@@ -1,4 +1,4 @@
-# A02 · Reward models: learning from preferences
+# A10 · Reward models: learning from preferences
 
 **Track: 🔴 Advanced**
 
@@ -7,14 +7,14 @@
 
 ## Before we start: a quick recap
 
-- **Policy gradient needs a reward for every output** ([I13](../2_intermediate/13_policy_gradient.md)), and for text we must write the reward function ourselves, or learn it ([A01](01_text_generation_as_rl.md)).
+- **Policy gradient needs a reward for every output** ([I25](../2_intermediate/25_policy_gradient.md)), and for text we must write the reward function ourselves, or learn it ([A09](09_text_generation_as_rl.md)).
 - **Sigmoid and softmax** turn scores into probabilities ([B08](../1_basic/08_softmax.md)); with two options, softmax is a sigmoid of the *difference* of the scores.
 - **Cross-entropy** ([B09](../1_basic/09_cross_entropy.md)) punishes a low probability on the correct outcome: here, "the person's pick wins".
-- **SFT** ([I14](../2_intermediate/14_instruction_tuning.md)) copies written answers; it cannot say that one good answer is *better* than another.
+- **SFT** ([I18](../2_intermediate/18_instruction_tuning.md)) copies written answers; it cannot say that one good answer is *better* than another.
 
 ## The idea
 
-To use RL on an LLM ([lesson A01](01_text_generation_as_rl.md)) we need a reward for every answer. For spelling we could
+To use RL on an LLM ([lesson A09](09_text_generation_as_rl.md)) we need a reward for every answer. For spelling we could
 check it with a program. But "helpful", "polite", "funny"? Nobody can write that function. And if you ask people for a
 score from 1 to 10, one person's 7 is another's 4.
 
@@ -112,7 +112,7 @@ But look at what it says when we compare across first letters, and about words i
 | reward | −2.7 | 1.7 | 0.3 | 2.6 | 2.6 | 2.7 | 1.2 | **1.6** |
 
 `rrrrrr` isn't a fruit at all, yet it scores far above `apple`. The reward model only ever compared real fruit names with the
-same first letter; outside of that it's guessing. Keep this in mind — in [lesson A03](03_rlhf.md) an RL policy will go looking
+same first letter; outside of that it's guessing. Keep this in mind — in [lesson A11](11_rlhf.md) an RL policy will go looking
 for exactly these blind spots.
 
 ## The cheapest use: best-of-n
@@ -133,7 +133,7 @@ print(score(best_of_n(base, rm, ['b', 'c', 'p', 'g'] * 5, n=8)))   # r's per wor
 | best of 16 | **0.65** | 97% |
 
 No training at all, and the captain is twice as happy — but you pay $n$ times the generation cost for every answer.
-RL ([lesson A03](03_rlhf.md)) bakes the preference into the model so a single answer is enough.
+RL ([lesson A11](11_rlhf.md)) bakes the preference into the model so a single answer is enough.
 
 ## Check yourself
 
@@ -158,4 +158,4 @@ That's $\sigma$ with a different scale. Chatbot leaderboards rank LLMs this way,
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [A01 · Text generation as RL](01_text_generation_as_rl.md) · Next: [A03 · RLHF: reinforcement learning from human feedback](03_rlhf.md)
+[Course map](../../README.md) · Prev: [A09 · Text generation as RL](09_text_generation_as_rl.md) · Next: [A11 · RLHF: reinforcement learning from human feedback](11_rlhf.md)

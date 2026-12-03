@@ -159,4 +159,4 @@ The picture you now understand is still the picture.
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [I09 · Training experiments](09_training_experiments.md) · Next: [I11 · What is reinforcement learning?](11_what_is_rl.md)
+[Course map](../../README.md) · Prev: [I09 · Training experiments](09_training_experiments.md) · Next: [I11 · Sampling strategies: greedy, top-k, top-p](11_sampling_strategies.md)

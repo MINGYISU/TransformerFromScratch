@@ -62,45 +62,18 @@ for prompt in ['ba', 'ch', 'gr']:
 <details><summary>Answer</summary>
 
 The keys and values of earlier tokens never change (the causal mask means they don't see new tokens),
-yet we recompute them each step. Real systems cache them — the "KV cache".
+yet we recompute them each step. Real systems cache them — the "KV cache" ([I13](../2_intermediate/13_kv_cache.md)).
 </details>
 
-<details><summary>Going deeper: temperature, greedy, top-k, top-p</summary>
+<details><summary>Going deeper: always the best token?</summary>
 
-All four just reshape the probabilities before sampling. **Temperature** $t$ divides the logits $z$
-before softmax:
-
-```math
-p_i = \frac{e^{z_i / t}}{\sum_j e^{z_j / t}}
-```
-
-```python
-logits = torch.tensor([[2.0, 1.0, 0.5, -1.0]])
-
-# temperature: divide logits by t.  t < 1 = more confident, t > 1 = more random
-print(softmax(logits / 0.5), softmax(logits / 2.0))
-
-# greedy: always take the most likely token (temperature -> 0). Deterministic, but repetitive.
-print(logits.argmax(dim=-1))
-
-# top-k: keep only the k most likely tokens
-k = 2
-kth_best = logits.topk(k).values[:, -1:]
-print(softmax(logits.masked_fill(logits < kth_best, -float('inf'))))
-
-# top-p (nucleus): keep the smallest set of top tokens whose probabilities add up to p
-p = 0.9
-probs = softmax(logits)
-sorted_probs, order = probs.sort(descending=True)
-drop = sorted_probs.cumsum(-1) - sorted_probs > p        # tokens after we already reached p
-sorted_probs[drop] = 0
-print(torch.zeros_like(probs).scatter(-1, order, sorted_probs / sorted_probs.sum()))
-```
+Instead of sampling you could always pick the most likely token ("greedy"). That is deterministic, but it can get repetitive.
+Choosing *how* to pick is the topic of the next lesson, [B19 · Temperature](19_temperature.md).
 </details>
 
 ## Go further
 
-🟡 You now know how a GPT works. How does a plain next-token predictor become a chat assistant? [Post-training, the complete picture (I15)](../2_intermediate/15_post_training_complete_picture.md). 🔴 The mathematics behind it is in the [advanced track](../3_advanced/01_text_generation_as_rl.md).
+🟡 You now know how a GPT works. How does a plain next-token predictor become a chat assistant? [Post-training, the complete picture (I26)](../2_intermediate/26_post_training_complete_picture.md). 🔴 The mathematics behind it is in the [advanced track](../3_advanced/09_text_generation_as_rl.md).
 
 ---
-[Course map](../../README.md) · Prev: [B17 · Next-token training](17_next_token_training.md)
+[Course map](../../README.md) · Prev: [B17 · Next-token training](17_next_token_training.md) · Next: [B19 · Temperature: how bold should the pick be?](19_temperature.md)
