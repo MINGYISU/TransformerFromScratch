@@ -101,19 +101,23 @@ def accuracy(model, n=300, seed=999, batch_fn=make_batch):
     with torch.no_grad():
         return (model(images).argmax(-1) == labels).float().mean().item()
 
-if __name__ == '__main__':      # the numbers in lesson A07 (about 1 minute)
+if __name__ == '__main__':      # the numbers in lesson A07 (about 1 minute); also saved to vit_results.json
     import statistics
+    from modules.results import save_results
+    saved = {}
     def run(name, task, **kw):
-        accs = []
+        runs = []
         for seed in range(3):
             torch.manual_seed(seed)
             fn, k = (make_batch, len(CLASSES)) if task == 'class' else (make_quadrant_batch, 4)
             m = TinyViT(num_classes=k, **kw)
-            train_classifier(m, seed=seed, batch_fn=fn)
-            accs.append(accuracy(m, batch_fn=fn))
-        print(f'{task:9s} {name:26s} accuracy {statistics.mean(accs):.2f}')
+            losses = train_classifier(m, seed=seed, batch_fn=fn)
+            runs.append({'seed': seed, 'accuracy': accuracy(m, batch_fn=fn), 'losses': losses})
+        saved[f'{task}: {name}'] = runs
+        print(f"{task:9s} {name:26s} accuracy {statistics.mean(r['accuracy'] for r in runs):.2f}")
     for task in ('class', 'quadrant'):
         run('patch 4, with positions', task)
         run('patch 4, NO positions', task, use_position=False)
     for patch in (2, 6, 12):
         run(f'patch {patch}', 'class', patch=patch)
+    save_results(__file__, saved)

@@ -102,14 +102,14 @@ print(many_tries(tuned))
 
 | | pass@1 | pass@4 | pass@16 | majority@4 | majority@16 |
 |---|---|---|---|---|---|
-| before RL | 62% | 98% | 100% | 83% | 98% |
+| before RL | 63% | 98% | 100% | 81% | 99% |
 | after GRPO | **96%** | 100% | 100% | 100% | 100% |
 
-- **More tries help a lot:** the same model goes from 62% (one try) to 98% (best of 4) with a perfect checker, and 83% to 98% by majority vote alone, which needs no checker. This is test-time scaling at 4× to 16× the cost.
-- **RL moved pass@1 to the top of the table** (62% to 96%) and left pass@16 where it was (it was already 100%). It made the right behaviour *normal* instead of *possible*. That is the "sharpening" picture: RL turned a ceiling the model reached with 16 tries into something it reaches in one.
+- **More tries help a lot:** the same model goes from 63% (one try) to 98% (best of 4) with a perfect checker, and 81% (4 votes) to 99% (16 votes) by majority vote alone, which needs no checker. This is test-time scaling at 4× to 16× the cost.
+- **RL moved pass@1 to the top of the table** (63% to 96%) and left pass@16 where it was (it was already 100%). It made the right behaviour *normal* instead of *possible*. That is the "sharpening" picture: RL turned a ceiling the model reached with 16 tries into something it reaches in one.
   It could not add what the base never produced, and here the base could already do it. Tasks where the base *never* succeeds give RL nothing to reinforce (all advantages are 0, see A13), which is why R1-style training starts from a strong pre-trained model, or from a little SFT.
 
-**Step 4: distillation.** A second, equally sloppy model (57% at one try) can be improved in two ways: with its own RL, or by imitating the tuned model's *correct* written solutions (SFT on 3000 sampled solutions, filtered by the checker):
+**Step 4: distillation.** A second, equally sloppy model (56% at one try) can be improved in two ways: with its own RL, or by imitating the tuned model's *correct* written solutions (SFT on 3000 sampled solutions, filtered by the checker):
 
 ```python
 student = new_model(100)
@@ -124,9 +124,9 @@ print('its own RL:', sampled_accuracy(own))
 
 | student | accuracy of one sampled try |
 |---|---|
-| before | 57% |
+| before | 56% |
 | **distilled** from the RL model (SFT on its correct solutions) | **99%** |
-| its own RL (same recipe as the teacher) | 94% |
+| its own RL (same recipe as the teacher) | 95% |
 
 Distillation is cheap and reliable *when a good teacher exists*: it is plain SFT and needs no RL loop. RL needs no teacher, only a checker. In practice you do both: RL to build the strongest model, distillation to pass its skill to smaller ones.
 

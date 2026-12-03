@@ -63,22 +63,26 @@ def evaluate(image_model, text_model, captions, candidates=CAPTIONS, n_per_capti
     t2i = sum(truths[top[candidates.index(c)]] == c for c in captions) / len(captions)
     return {'image->text': i2t, 'text->image': t2i}
 
-if __name__ == '__main__':      # the numbers in lesson A08 (about 4 minutes)
+if __name__ == '__main__':      # the numbers in lesson A08 (about 4 minutes); also saved to clip_results.json
     import statistics
+    from modules.results import save_results
+    saved = {}
     def run(label, **kw):
-        seen, held, colour, shape, t2i = [], [], [], [], []
+        runs = []
         for seed in range(3):
             vm, tm = build(seed)
-            train_clip(vm, tm, seed=seed, **kw)
+            losses = train_clip(vm, tm, seed=seed, **kw)
             e = evaluate(vm, tm, TRAIN_CAPTIONS)
-            seen.append(e['image->text']); t2i.append(e['text->image'])
             pairs = predicted_captions(vm, tm, HELD_OUT)
-            held.append(statistics.mean(t == p for t, p in pairs))
-            colour.append(statistics.mean(t.split()[0] == p.split()[0] for t, p in pairs))
-            shape.append(statistics.mean(t.split()[1] == p.split()[1] for t, p in pairs))
-        m = statistics.mean
-        print(f'{label:22s} seen {m(seen):.2f}  text->image {m(t2i):.2f} | held-out combos: right {m(held):.2f}, colour right {m(colour):.2f}, shape right {m(shape):.2f}')
+            runs.append({'seed': seed, 'seen image->text': e['image->text'], 'seen text->image': e['text->image'],
+                         'held-out exact': statistics.mean(t == p for t, p in pairs),
+                         'held-out colour right': statistics.mean(t.split()[0] == p.split()[0] for t, p in pairs),
+                         'held-out shape right': statistics.mean(t.split()[1] == p.split()[1] for t, p in pairs), 'losses': losses})
+        saved[label] = runs
+        m = lambda k: statistics.mean(r[k] for r in runs)
+        print(f"{label:22s} seen {m('seen image->text'):.2f}  text->image {m('seen text->image'):.2f} | held-out combos: right {m('held-out exact'):.2f}, colour right {m('held-out colour right'):.2f}, shape right {m('held-out shape right'):.2f}")
     run('untrained', steps=0)
     for b in (2, 4, 9):
         run(f'batch {b}', batch_size=b)
     run('image->text loss only', loss_fn=lambda i, t, tau: info_nce(i, t, tau))
+    save_results(__file__, saved)

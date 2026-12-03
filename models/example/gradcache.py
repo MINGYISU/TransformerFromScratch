@@ -62,19 +62,21 @@ def train_embedder_chunked(model, steps=200, batch_size=14, chunk_size=2, lr=1e-
         opt.step()
     return history
 
-if __name__ == '__main__':      # the numbers in lesson A06 (about 1 minute)
+if __name__ == '__main__':      # the numbers in lesson A06 (about 1 minute); also saved to gradcache_results.json
     import copy, random, statistics
     from models.example.train import train
     from models.example.embedder import typo_retrieval, TRAIN_WORDS, HELD_OUT
+    from modules.results import save_results
     rows = {'batch 2, plain (small memory)': (2, None), 'batch 14 + GradCache, chunk 2 (small memory)': (14, 2), 'batch 14, plain (big memory)': (14, None)}
-    results = {k: [] for k in rows}
-    mem = {}
+    saved = {name: [] for name in rows}
     for seed in range(3):
         torch.manual_seed(seed); random.seed(seed)
         base = train(steps=600, save_dir=None, verbose=False, seed=seed)
         for name, (b, c) in rows.items():
             m = copy.deepcopy(base)
-            train_embedder_chunked(m, steps=200, batch_size=b, chunk_size=c, seed=seed)
-            results[name].append((typo_retrieval(m, TRAIN_WORDS)['recall@1'], typo_retrieval(m, HELD_OUT)['recall@1']))
-    for name, r in results.items():
-        print(f'{name:50s} train {statistics.mean(x[0] for x in r):.2f}  held-out {statistics.mean(x[1] for x in r):.2f}')
+            losses = train_embedder_chunked(m, steps=200, batch_size=b, chunk_size=c, seed=seed)
+            saved[name].append({'seed': seed, 'recall@1 train words': typo_retrieval(m, TRAIN_WORDS)['recall@1'],
+                                'recall@1 held-out words': typo_retrieval(m, HELD_OUT)['recall@1'], 'losses': losses})
+    for name, runs in saved.items():
+        print(f"{name:50s} train {statistics.mean(r['recall@1 train words'] for r in runs):.2f}  held-out {statistics.mean(r['recall@1 held-out words'] for r in runs):.2f}")
+    save_results(__file__, saved)

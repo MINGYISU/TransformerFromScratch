@@ -125,6 +125,18 @@ The course is split into three folders. Pick the one that matches what you know 
 ### 🚧 Possible next steps
 The planned lessons are all written. Not started yet, and open for review: analysis lessons (attention patterns, probing), scaling laws.
 
+## Reproducing the numbers
+
+Every table in the lessons comes from a script in this repo, and the raw results (the final numbers of every seed and the loss of every training step) are saved as JSON next to the script.
+
+```bash
+python reproduce.py --list        # which experiment feeds which lesson, where its JSON goes, roughly how long it takes
+python reproduce.py gradcache     # one experiment
+python reproduce.py               # everything (roughly an hour on one CPU)
+```
+
+The scripts use fixed seeds, so a rerun should reproduce the tables up to the last digit on the same library versions. The tests (`python -m pytest`) check the code against PyTorch and Hugging Face, and also run every code block in every lesson.
+
 ## Project structure
 
 ```
@@ -145,6 +157,7 @@ modules/
   moe.py              mixture of experts: router, shared experts, load balancing
   lora.py             LoRA: LoRALinear, apply_lora, merge_lora
   memory.py           bytes per parameter, measuring activation memory
+  results.py          save_results(): writes an experiment's numbers and per-step losses to JSON next to the script
   parallel_sim.py     data parallelism, ring all-reduce and ZeRO, simulated on one machine
   rl.py               reinforcement learning: discounted_returns, reinforce_loss, group_advantages, ppo_clip_loss,
                       kl_divergence, bradley_terry_loss, dpo_loss
@@ -177,6 +190,7 @@ models/rl/
   dpo.py              DPO on the same preference pairs
   experiments.py      runs everything behind lessons I24-I26 and A09-A13 -> rl_results.json
 demo.py               generate fruit names with the trained model
+reproduce.py          reruns every experiment behind the lessons and saves the results as JSON
 tests/                our code vs PyTorch's, plus a runner for every lesson
 ```
 

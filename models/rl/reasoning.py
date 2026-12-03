@@ -60,8 +60,8 @@ def reward(texts: list) -> torch.Tensor:
         out.append(float(final_digit(text) == correct_answer(prompt)))
     return torch.tensor(out)
 
-def sft(model, steps=1000, batch_size=64, thinking=True, lr=1e-3, seed=0, n_terms=5, eval_every=0, noise=0.0):
-    """Imitate worked solutions (supervised): next-token loss on 'problem + solution'. Returns the model."""
+def sft(model, steps=1000, batch_size=64, thinking=True, lr=1e-3, seed=0, n_terms=5, eval_every=0, noise=0.0, losses: list=None):
+    """Imitate worked solutions (supervised): next-token loss on 'problem + solution'. Returns the model; the loss of every step is appended to `losses` if you pass a list."""
     rng = random.Random(seed)
     opt = AdamW(model.parameters(), lr=lr, weight_decay=0.0)
     for step in range(steps):
@@ -75,6 +75,8 @@ def sft(model, steps=1000, batch_size=64, thinking=True, lr=1e-3, seed=0, n_term
         keep = (targets != 0) & (torch.arange(targets.shape[1]) >= n_terms * 2 - 1)        # the loss on the solution only, not on the problem
         loss = cross_entropy(logits[keep], targets[keep])
         opt.zero_grad(); loss.backward(); opt.step()
+        if losses is not None:
+            losses.append(loss.item())
         if eval_every and (step + 1) % eval_every == 0:
             print(f'step {step + 1}: loss {loss.item():.3f}, accuracy {accuracy(model, n=100):.2f}', flush=True)
     return model
@@ -125,7 +127,7 @@ def many_tries(model, n_problems=100, n=16, ks=(1, 4, 16), seed=999, temperature
 
 # ---------- distillation: learn from a teacher's written solutions ----------
 
-def distill(student, teacher, n_problems=3000, steps=600, batch_size=64, lr=1e-3, only_correct=True, seed=0):
+def distill(student, teacher, n_problems=3000, steps=600, batch_size=64, lr=1e-3, only_correct=True, seed=0, losses: list=None):
     """The student imitates solutions WRITTEN BY THE TEACHER (sampled, not the true ones). only_correct=True keeps the teacher's
     solutions whose final answer is right (a checker, as in RL); False copies everything, mistakes included."""
     prompts = make_prompts(n_problems, seed + 1000)
@@ -141,6 +143,8 @@ def distill(student, teacher, n_problems=3000, steps=600, batch_size=64, lr=1e-3
         keep = (targets != 0) & (torch.arange(targets.shape[1]) >= 9)
         loss = cross_entropy(logits[keep], targets[keep])
         opt.zero_grad(); loss.backward(); opt.step()
+        if losses is not None:
+            losses.append(loss.item())
     return student
 
 def sampled_accuracy(model, n_problems=200, seed=999):
@@ -149,35 +153,48 @@ def sampled_accuracy(model, n_problems=200, seed=999):
     return reward([t for ts in attempts(model, prompts, 1, 1.0) for t in ts]).mean().item()
 
 def grpo(model, steps=100, group_size=8, batch_size=64, lr=3e-4, seed=0):
-    """GRPO (lesson A13) with the answer checker as the reward."""
+    """GRPO (lesson A13) with the answer checker as the reward. Returns the history: the mean reward of every step (and its KL)."""
     from models.rl.rl_text import rl_train
     return rl_train(model, reward, steps=steps, batch_size=batch_size, group_size=group_size, lr=lr,
-                    prompts=make_prompts(500, seed + 5), seed=seed, max_new_tokens=26, log_every=steps)
+                    prompts=make_prompts(500, seed + 5), seed=seed, max_new_tokens=26, log_every=1)
 
-if __name__ == '__main__':      # the numbers in lesson A15 (about 10 minutes)
+if __name__ == '__main__':      # the numbers in lesson A15 (about 10 minutes); also saved to reasoning_results.json
     import copy, statistics
-    results = {}
-    def record(key, value):
-        results.setdefault(key, []).append(value)
+    from modules.results import save_results
+    runs = []
     for seed in range(3):
         torch.manual_seed(seed); random.seed(seed)
+        run = {'seed': seed, 'sft_losses': {}}
         for thinking, steps in ((False, 1000), (False, 4000), (True, 1000)):
-            m = new_model(seed); sft(m, steps=steps, thinking=thinking, seed=seed)
-            record(f"{'thinking' if thinking else 'direct'} {steps} steps", accuracy(m))
-        base = new_model(seed); sft(base, steps=1500, thinking=True, noise=0.15, seed=seed)
-        record('base greedy', accuracy(base))
-        for key, value in many_tries(base).items():
-            record('base ' + key, value)
-        rl = copy.deepcopy(base); grpo(rl, seed=seed)
-        record('after GRPO greedy', accuracy(rl))
-        for key, value in many_tries(rl).items():
-            record('after GRPO ' + key, value)
-        plain = new_model(seed + 100); sft(plain, steps=1500, thinking=True, noise=0.15, seed=seed + 100)       # a second noisy student
-        record('student before anything', sampled_accuracy(plain))
-        distilled = distill(copy.deepcopy(plain), rl, seed=seed)
-        record('student distilled from the GRPO model', sampled_accuracy(distilled))
-        own_rl = copy.deepcopy(plain); grpo(own_rl, seed=seed)
-        record('student (same start) with GRPO', sampled_accuracy(own_rl))
-        print(seed, {k: round(v[-1], 2) for k, v in results.items()}, flush=True)
-    for key, values in results.items():
-        print(f'{key:45s} {statistics.mean(values):.2f}')
+            m = new_model(seed); losses = []
+            sft(m, steps=steps, thinking=thinking, seed=seed, losses=losses)
+            name = f"{'thinking' if thinking else 'direct'} {steps} steps"
+            run[name] = accuracy(m); run['sft_losses'][name] = losses
+        base = new_model(seed); losses = []
+        sft(base, steps=1500, thinking=True, noise=0.15, seed=seed, losses=losses)
+        run['sft_losses']['noisy base'] = losses
+        run['base greedy'] = accuracy(base)
+        run['base tries'] = many_tries(base)
+        rl = copy.deepcopy(base)
+        history = grpo(rl, seed=seed)
+        run['grpo_reward_per_step'] = [h['reward'] for h in history]
+        run['after GRPO greedy'] = accuracy(rl)
+        run['after GRPO tries'] = many_tries(rl)
+        student = new_model(seed + 100); losses = []
+        sft(student, steps=1500, thinking=True, noise=0.15, seed=seed + 100, losses=losses)
+        run['student before'] = sampled_accuracy(student)
+        distill_losses = []
+        run['student distilled'] = sampled_accuracy(distill(copy.deepcopy(student), rl, seed=seed, losses=distill_losses))
+        run['distill_losses'] = distill_losses
+        own = copy.deepcopy(student)
+        own_history = grpo(own, seed=seed)
+        run['student own GRPO'] = sampled_accuracy(own)
+        run['student_grpo_reward_per_step'] = [h['reward'] for h in own_history]
+        runs.append(run)
+        print(seed, {k: (round(v, 2) if isinstance(v, float) else '...') for k, v in run.items()}, flush=True)
+    keys = ['direct 1000 steps', 'direct 4000 steps', 'thinking 1000 steps', 'base greedy', 'after GRPO greedy', 'student before', 'student distilled', 'student own GRPO']
+    for key in keys:
+        print(f'{key:30s} {statistics.mean(r[key] for r in runs):.2f}')
+    for stage in ('base tries', 'after GRPO tries'):
+        print(stage, {k: round(statistics.mean(r[stage][k] for r in runs), 2) for k in runs[0][stage]})
+    save_results(__file__, runs)

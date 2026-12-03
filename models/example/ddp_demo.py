@@ -2,6 +2,7 @@
 Two processes each train on half of every batch and average their gradients with torch.distributed.all_reduce,
 and we check that the result equals training on the whole batch in one process."""
 import os
+import sys
 import random
 import torch
 import torch.distributed as dist
@@ -12,6 +13,7 @@ from models.example.train import FRUITS
 
 def run(rank, world_size, queue):
     os.environ.update(MASTER_ADDR='127.0.0.1', MASTER_PORT='29511')
+    os.environ.setdefault('GLOO_SOCKET_IFNAME', 'lo0' if sys.platform == 'darwin' else 'lo')     # talk over the loopback interface only: no hostname lookup, no network needed
     dist.init_process_group('gloo', rank=rank, world_size=world_size)        # 'gloo' = the CPU communication backend
     torch.manual_seed(0)                                                       # same seed: both processes start with the same model
     model = MyGPT(max_seq_length=50, embed_dim=16, num_layers=1, num_heads=2)

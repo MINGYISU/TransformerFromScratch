@@ -84,7 +84,9 @@ if __name__ == '__main__':      # the numbers in lessons I21 and I22 (about 2 mi
     import copy
     import statistics
     from models.example.train import train
+    from modules.results import save_results
     SEEDS = range(3)
+    saved = {}
     bases = {}
     for seed in SEEDS:
         torch.manual_seed(seed); random.seed(seed)
@@ -93,22 +95,24 @@ if __name__ == '__main__':      # the numbers in lessons I21 and I22 (about 2 mi
     def score(model, pooling):
         return (typo_retrieval(model, TRAIN_WORDS, pooling=pooling)['recall@1'], typo_retrieval(model, HELD_OUT, pooling=pooling)['recall@1'])
 
-    def report(name, results):
+    def report(name, results, losses=None):
+        saved[name] = {'recall@1 (train words, held-out words) per seed': results, 'losses per seed': losses}
         print(f'{name:30} words seen in training {statistics.mean(r[0] for r in results):.2f}   held-out words {statistics.mean(r[1] for r in results):.2f}')
 
     for pooling in ('last', 'mean', 'first'):
         report(f'before training, {pooling}', [score(bases[s], pooling) for s in SEEDS])
     def trained(label, pooling='last', **kwargs):
-        results = []
+        results, all_losses = [], []
         for seed in SEEDS:
             model = copy.deepcopy(bases[seed])
             torch.manual_seed(seed)
-            train_embedder(model, seed=seed, pooling=pooling, **kwargs)
+            all_losses.append(train_embedder(model, seed=seed, pooling=pooling, **kwargs))
             results.append(score(model, pooling))
-        report(label, results)
+        report(label, results, all_losses)
     trained('trained, last')
     trained('trained, mean', pooling='mean')
     for batch_size in (2, 4, 8, 14):
         trained(f'trained, last, batch {batch_size}', batch_size=batch_size)
     for temperature in (0.01, 0.05, 0.5, 1.0):
         trained(f'trained, last, T = {temperature}', temperature=temperature)
+    save_results(__file__, saved)

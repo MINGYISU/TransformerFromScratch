@@ -10,8 +10,9 @@ NEW_FRUITS = ['apricot', 'avocado', 'blueberry', 'cranberry', 'mulberry', 'necta
 NEW_PROMPTS = {fruit: fruit[:3] for fruit in NEW_FRUITS}        # 'apr' -> apricot  (3 letters, so they differ from the old fruits)
 
 def finetune(model, words, steps: int=300, batch_size: int=8, lr: float=3e-3, seed: int=0):
-    """Plain next-token training on `words`. Only parameters with requires_grad=True are updated."""
+    """Plain next-token training on `words`. Only parameters with requires_grad=True are updated. Returns the loss of every step."""
     rng = random.Random(seed)
+    losses = []
     opt = AdamW(trainable_parameters(model), lr=lr, weight_decay=0.0)
     for _ in range(steps):
         ids, _ = model.tokenizer.tokenize(rng.choices(words, k=batch_size))
@@ -20,6 +21,8 @@ def finetune(model, words, steps: int=300, batch_size: int=8, lr: float=3e-3, se
         opt.zero_grad()
         loss.backward()
         opt.step()
+        losses.append(loss.item())
+    return losses
 
 def knows_new(model) -> float:
     """Fraction of the 10 new fruits written exactly right from their first 3 letters (greedy)."""
@@ -36,10 +39,12 @@ def old_loss(model) -> float:
         logits = model(ids[:, :-1])
         return cross_entropy(logits.reshape(-1, logits.size(-1)), ids[:, 1:].reshape(-1), ignore_index=0).item()
 
-if __name__ == '__main__':      # the numbers in lesson I20 (about 1 minute)
+if __name__ == '__main__':      # the numbers in lesson I20 (about 1 minute); also saved to lora_task_results.json
     import copy, statistics
     from models.example.train import train
     from modules.lora import apply_lora, count_parameters
+    from modules.results import save_results
+    saved = {}
     for title, words in [('only the new words', NEW_FRUITS), ('new words mixed with the old ones', NEW_FRUITS + FRUITS)]:
         print(title)
         results = {}
@@ -50,7 +55,10 @@ if __name__ == '__main__':      # the numbers in lesson I20 (about 1 minute)
                 model = copy.deepcopy(base)
                 if rank:
                     apply_lora(model, r=rank)
-                finetune(model, words, steps=300, lr=3e-3 if rank else 1e-3)
-                results.setdefault(name, []).append((knows_new(model), old_loss(model), count_parameters(model)[0]))
+                losses = finetune(model, words, steps=300, lr=3e-3 if rank else 1e-3)
+                results.setdefault(name, []).append({'seed': seed, 'new fruits right': knows_new(model), 'loss on old fruits': old_loss(model),
+                                                     'trainable parameters': count_parameters(model)[0], 'losses': losses})
+        saved[title] = results
         for name, runs in results.items():
-            print(f'  {name:17} trainable {runs[0][2]:6d}   new fruits right {statistics.mean(r[0] for r in runs):.2f}   loss on old fruits {statistics.mean(r[1] for r in runs):.2f}')
+            print(f"  {name:17} trainable {runs[0]['trainable parameters']:6d}   new fruits right {statistics.mean(r['new fruits right'] for r in runs):.2f}   loss on old fruits {statistics.mean(r['loss on old fruits'] for r in runs):.2f}")
+    save_results(__file__, saved)

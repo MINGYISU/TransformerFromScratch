@@ -17,7 +17,7 @@ def make_moe_model(balance='none', n_routed=4, top_k=2, n_shared=0, embed_dim=32
 def moe_layers(model):
     return [block.ffn for block in model.blocks.modules]
 
-def train_moe(model, steps=400, batch_size=8, lr=3e-3, aux_coef=0.0, seed=0):
+def train_moe(model, steps=400, batch_size=8, lr=3e-3, aux_coef=0.0, seed=0, losses: list=None):
     random.seed(seed); torch.manual_seed(seed)
     opt = AdamW(model.parameters(), lr=lr, weight_decay=0.01)
     for _ in range(steps):
@@ -27,6 +27,8 @@ def train_moe(model, steps=400, batch_size=8, lr=3e-3, aux_coef=0.0, seed=0):
         if aux_coef:
             loss = loss + aux_coef * sum(layer.aux_loss for layer in moe_layers(model))
         opt.zero_grad(); loss.backward(); clip_grad_norm(model.parameters(), 1.0); opt.step()
+        if losses is not None:
+            losses.append(loss.item())
         for layer in moe_layers(model):
             if layer.balance == 'bias':
                 layer.update_bias(0.01)
@@ -58,13 +60,19 @@ def letters_per_expert(model):
             tally[expert][inverse[token]] += 1
     return [''.join(letter for letter, _ in c.most_common(8)) for c in tally]
 
-if __name__ == '__main__':
+if __name__ == '__main__':      # the numbers in lesson A03; also saved to moe_experiments_results.json
+    from modules.results import save_results
+    saved = {}
     print(f"{'balancing':22} {'loss':>6}   share of tokens per expert (layer 1)")
     for name, balance, coef in [('none', 'none', 0.0), ('auxiliary loss', 'aux', 0.05), ('bias (DeepSeek-V3)', 'bias', 0.0)]:
-        losses, shares = [], []
+        losses, shares, runs = [], [], []
         for seed in range(3):
             torch.manual_seed(seed)
-            model = train_moe(make_moe_model(balance), aux_coef=coef, seed=seed)
+            step_losses = []
+            model = train_moe(make_moe_model(balance), aux_coef=coef, seed=seed, losses=step_losses)
             losses.append(evaluate(model)['loss']); shares.append(sorted(usage(model), reverse=True))
+            runs.append({'seed': seed, 'eval loss': losses[-1], 'expert shares': shares[-1], 'losses': step_losses})
+        saved[name] = runs
         mean_share = [statistics.mean(s[i] for s in shares) for i in range(4)]
         print(f'{name:22} {statistics.mean(losses):6.3f}   ' + ' '.join(f'{v:.2f}' for v in mean_share))
+    save_results(__file__, saved)
