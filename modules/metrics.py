@@ -1,4 +1,4 @@
-"""Metrics: numbers that tell US how good a model is (see lessons/10_metrics.md).
+"""Metrics: numbers that tell US how good a model is (see lessons/2_intermediate/01_metrics.md).
 Unlike the loss, they don't need gradients and they are meant to be easy to read."""
 import math
 import torch

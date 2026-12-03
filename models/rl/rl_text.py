@@ -1,4 +1,4 @@
-"""Policy-gradient training for MyGPT (lessons 31, 34, 36): write words, score them, make good words more likely.
+"""Policy-gradient training for MyGPT (lessons A01, A03, A05): write words, score them, make good words more likely.
 
 One loop covers three lessons:
     REINFORCE (31):  advantage = reward - mean reward of the batch

@@ -1,4 +1,4 @@
-"""Training experiments on the fruit task (see lessons/26_training_experiments.md).
+"""Training experiments on the fruit task (see lessons/2_intermediate/09_training_experiments.md).
 
 Change ONE setting at a time from a baseline, train with 3 seeds each, and compare with our metrics.
 Run:  python -m models.example.experiments      (a few minutes on a laptop CPU)

@@ -3,7 +3,7 @@ import pathlib
 import re
 import pytest
 
-LESSONS = sorted(pathlib.Path(__file__).parent.parent.joinpath('lessons').glob('*.md'))
+LESSONS = sorted(pathlib.Path(__file__).parent.parent.joinpath('lessons').glob('*/*.md'))
 
 @pytest.mark.parametrize('lesson', LESSONS, ids=lambda p: p.name)
 def test_lesson_runs(lesson):

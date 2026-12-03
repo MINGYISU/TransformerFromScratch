@@ -17,7 +17,7 @@ def get_train_batch(tokenizer, batch_size=4):
         target:  p  p  l  e  <EOS>       (everything except the first token)
 
     At every position the model learns "given what I have seen so far, what comes next?"
-    See lessons/23_next_token_training.md.
+    See lessons/1_basic/17_next_token_training.md.
     """
     words = random.choices(FRUITS, k=batch_size)  # with replacement, so any batch size works
     ids, _ = tokenizer.tokenize(words)  # [B, T+1], right-padded with 0
@@ -26,7 +26,7 @@ def get_train_batch(tokenizer, batch_size=4):
     return input_ids, target_ids
 
 def evaluate(model) -> dict:
-    """Score the model on ALL fruits at once with our metrics (see lessons/10_metrics.md):
+    """Score the model on ALL fruits at once with our metrics (see lessons/2_intermediate/01_metrics.md):
     loss, perplexity, accuracy, hit@3 and MRR of the next letter, plus 'spelling':
     the fraction of 2-letter prompts that the model (greedily) completes into a real fruit name.
     """
@@ -56,7 +56,7 @@ def evaluate(model) -> dict:
 def train(steps=2000, batch_size=8, embed_dim=32, num_layers=2, num_heads=2,
           max_lr=3e-3, warmup_steps=100, schedule=True, optimizer='adamw', weight_decay=0.01, clip=1.0,
           seed=0, eval_every=200, verbose=True, save_dir='models/saved_models'):
-    """Train MyGPT on fruit names. Everything here is our own code (see lessons/25 and 26).
+    """Train MyGPT on fruit names. Everything here is our own code (see lessons/2_intermediate/08 and 09).
     Every setting is a parameter, so we can experiment with it:
         batch_size, embed_dim, num_layers, num_heads   - data per step and model size
         max_lr, warmup_steps, schedule                 - learning rate (schedule=False: constant max_lr)

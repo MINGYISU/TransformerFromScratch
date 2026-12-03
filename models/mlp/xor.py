@@ -1,4 +1,4 @@
-"""The smallest interesting neural network: learn XOR (see lessons/07_first_neural_network.md).
+"""The smallest interesting neural network: learn XOR (see lessons/1_basic/07_first_neural_network.md).
 
     x1  x2 | XOR
      0   0 |  0

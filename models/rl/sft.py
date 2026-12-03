@@ -1,5 +1,5 @@
 """Instruction tuning (SFT): teach the fruit model to answer a request, e.g. "red:" -> "cherry".
-The trick: train on (instruction, answer) pairs and only grade the answer. See lessons/32_instruction_tuning.md.
+The trick: train on (instruction, answer) pairs and only grade the answer. See lessons/2_intermediate/14_instruction_tuning.md.
 """
 import random
 import torch
@@ -20,7 +20,7 @@ def instruction(color: str) -> str:
     return f'{color}:'
 
 def get_sft_batch(tokenizer, batch_size: int=16, rng: random.Random=random):
-    """Like next-token training (lesson 23), but the instruction's positions get target 0 (= ignored),
+    """Like next-token training (lesson B17), but the instruction's positions get target 0 (= ignored),
     so the model is only graded on the answer.
 
         text:    r e d : c h e r r y <EOS>

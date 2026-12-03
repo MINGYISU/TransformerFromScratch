@@ -163,7 +163,7 @@ class Linear(Module):
         super().__init__()
         self.in_features = in_features
         self.out_features = out_features
-        # scale by 1/sqrt(in_features) so outputs keep roughly unit variance (see lessons/05_linear_layer.md)
+        # scale by 1/sqrt(in_features) so outputs keep roughly unit variance (see lessons/1_basic/05_linear_layer.md)
         self.W = Parameter(torch.randn(out_features, in_features) / math.sqrt(in_features))
         self.b = Parameter(torch.zeros(out_features)) if bias else None
 
@@ -207,7 +207,7 @@ class LayerNorm(Module):
 class MultiHeadSelfAttention(Module):
     """Causal multi-head self-attention.
     No padding mask is needed: we pad on the right, and the causal mask already stops
-    real tokens from looking at the padding after them (see lessons/17_masks.md).
+    real tokens from looking at the padding after them (see lessons/1_basic/14_masks.md).
     """
     embed_dim: int
     num_heads: int

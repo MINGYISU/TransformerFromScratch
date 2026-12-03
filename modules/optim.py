@@ -16,9 +16,9 @@ class Optimizer:
         raise NotImplementedError
 
 class SGD(Optimizer):
-    """Gradient descent: move every parameter a small step downhill (see lessons/04_gradient_descent.md).
+    """Gradient descent: move every parameter a small step downhill (see lessons/1_basic/04_gradient_descent.md).
         new value = old value - lr * gradient
-    With momentum (lessons/11_momentum_and_adam.md), we step along a running sum of past gradients instead:
+    With momentum (lessons/2_intermediate/02_momentum_and_adam.md), we step along a running sum of past gradients instead:
         velocity  = momentum * velocity + gradient
         new value = old value - lr * velocity
     """
@@ -37,7 +37,7 @@ class SGD(Optimizer):
                 p -= self.lr * self.velocity[i]
 
 class Adam(Optimizer):
-    """Adam = momentum + a separate step size for every parameter (see lessons/11_momentum_and_adam.md).
+    """Adam = momentum + a separate step size for every parameter (see lessons/2_intermediate/02_momentum_and_adam.md).
         m = running average of gradients          (which way to go)
         v = running average of squared gradients  (how big the gradients usually are)
         new value = old value - lr * m / (sqrt(v) + eps)
@@ -80,7 +80,7 @@ class AdamW(Adam):
         super().step()
 
 def warmup_cosine_lr(step: int, max_lr: float, warmup_steps: int, total_steps: int, min_lr: float=0.0) -> float:
-    """Learning rate schedule (see lessons/12_training_tricks.md):
+    """Learning rate schedule (see lessons/2_intermediate/03_training_tricks.md):
     climb linearly from ~0 to max_lr during warmup, then glide down to min_lr along a cosine curve.
     """
     if step < warmup_steps:

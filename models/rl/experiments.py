@@ -1,4 +1,4 @@
-"""All the numbers and curves behind the reinforcement-learning lessons (28-37).
+"""All the numbers and curves behind the reinforcement-learning lessons (I11-I15, A01-A05).
 Run:  python -m models.rl.experiments        (about 3 minutes on a laptop CPU)
 Writes models/rl/rl_results.json (plotted by lessons/figures/make_figures.py) and prints the tables used in the lessons.
 """
@@ -44,7 +44,7 @@ def bandits():
         'ε-greedy (ε = 0.3)': lambda s: epsilon_greedy(Bandit(seed=s), epsilon=0.3, seed=s),
         'UCB': lambda s: ucb(Bandit(seed=s)),
         'Thompson sampling': lambda s: thompson(Bandit(seed=s), seed=s),
-        'REINFORCE (lesson 30)': lambda s: reinforce_bandit(Bandit(seed=s), lr=0.3, seed=s),
+        'REINFORCE (lesson I13)': lambda s: reinforce_bandit(Bandit(seed=s), lr=0.3, seed=s),
     }
     for name, run in methods.items():
         runs = [run(s)['rewards'] for s in BANDIT_SEEDS]

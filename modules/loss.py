@@ -3,7 +3,7 @@ from .function import log_softmax
 
 def mse(prediction: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
     """Mean Squared Error: the average of (prediction - target)².
-    0 means perfect; the further off, the bigger (see lessons/03_loss.md).
+    0 means perfect; the further off, the bigger (see lessons/1_basic/03_loss.md).
     """
     return ((prediction - target) ** 2).mean()
 
@@ -14,7 +14,7 @@ def cross_entropy(
         label_smoothing: float=0.0,
 ) -> torch.Tensor:
     """Cross-entropy: the average of -log(probability given to the correct class).
-    See lessons/09_cross_entropy.md.
+    See lessons/1_basic/09_cross_entropy.md.
     Args:
         logits: [N, C] raw scores, one row per example, one column per class
         targets: [N] index of the correct class for each example
