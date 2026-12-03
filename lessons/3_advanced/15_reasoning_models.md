@@ -163,4 +163,4 @@ Checking steps needs a judge of the steps (a *process* reward model), which is e
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [A14 · DPO and its relatives: IPO, SimPO, and likelihood displacement](14_dpo_variants.md)
+[Course map](../../README.md) · Prev: [A14 · DPO and its relatives: IPO, SimPO, and likelihood displacement](14_dpo_variants.md) · Next: [A16 · Induction heads: how a transformer learns to copy](16_induction_heads.md)
