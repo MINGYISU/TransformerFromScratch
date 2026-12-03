@@ -132,8 +132,8 @@ The value it copies from the earlier `A` is `A` itself (what that position knows
 - **Fuzzy induction:** real heads match *similar* tokens, not identical ones, which is how a model continues a pattern like "translate: cat → chat, dog →".
 - **More ablations:** replace "switch off" by "set to the average over the data" (mean ablation), which keeps the vectors in a typical range and avoids misleading results.
 - **Related:** the attention pattern of an ordinary model on ordinary text is far messier than in this toy; the toy's value is that the answer is known.
-- **Next:** lessons on probing and on scaling laws are not written yet; see the [course map](../../README.md).
+- **Next:** how loss falls with size, data and compute: [A17 · Scaling laws](17_scaling_laws.md). A lesson on probing is not written yet.
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [A15 · Reasoning models: thinking tokens, many tries, and RL on checkable answers](15_reasoning_models.md)
+[Course map](../../README.md) · Prev: [A15 · Reasoning models: thinking tokens, many tries, and RL on checkable answers](15_reasoning_models.md) · Next: [A17 · Scaling laws: how loss falls with model size, data and compute](17_scaling_laws.md)

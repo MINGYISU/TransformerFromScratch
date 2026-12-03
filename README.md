@@ -122,9 +122,10 @@ The course is split into three folders. Pick the one that matches what you know 
 | A14 | [DPO and its relatives: IPO, SimPO, and likelihood displacement](lessons/3_advanced/14_dpo_variants.md) | IPO, DPO+NLL, SimPO, and why the chosen answer can lose probability |
 | A15 | [Reasoning models: thinking tokens, many tries, and RL on checkable answers](lessons/3_advanced/15_reasoning_models.md) | thinking tokens, pass@k, majority vote, RL on checkable answers, distillation |
 | A16 | [Induction heads: how a transformer learns to copy](lessons/3_advanced/16_induction_heads.md) | previous-token head + induction head, ablation, attention patterns |
+| A17 | [Scaling laws: how loss falls with model size, data and compute](lessons/3_advanced/17_scaling_laws.md) | power laws, the entropy floor, memorisation, compute $\approx 6ND$, compute-optimal size |
 
 ### 🚧 Possible next steps
-The planned lessons are all written. Written since: A16 (induction heads, the first analysis lesson). Not started yet, and open for review: probing, scaling laws.
+The planned lessons are all written. Written since: A16 (induction heads, the first analysis lesson) and A17 (scaling laws). Not started yet, and open for review: probing.
 
 ## Reproducing the numbers
 
@@ -176,6 +177,7 @@ models/example/
   gradcache.py        contrastive training with a huge batch in small memory
   vit.py              a tiny vision transformer on synthetic images
   clip.py             image and text encoders trained into one space
+  scaling.py          a language with a known entropy floor; loss versus model size, data and compute
   induction.py        attention-only transformer that learns to copy: previous-token and induction heads, ablation
   train.py            next-token training on fruit names (AdamW, lr schedule, clipping, metrics)
 models/modern/
