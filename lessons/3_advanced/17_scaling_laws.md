@@ -146,4 +146,4 @@ Both memorise; with more sequences the model had more (wrong) things to memorise
 </details>
 
 ---
-[Course map](../../README.md) · Prev: [A16 · Induction heads: how a transformer learns to copy](16_induction_heads.md)
+[Course map](../../README.md) · Prev: [A16 · Induction heads: how a transformer learns to copy](16_induction_heads.md) · Next: [A18 · Probing: what does a model know at each layer, and does it use it?](18_probing.md)

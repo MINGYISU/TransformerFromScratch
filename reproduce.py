@@ -33,6 +33,7 @@ EXPERIMENTS = {
     'reasoning':   ('models.rl.reasoning', [], 'A15: thinking vs direct answers, pass@k, GRPO, distillation', 12, ['models/rl/reasoning_results.json']),
     'induction':   ('models.example.induction', [], 'A16: induction heads, ablation', 15, ['models/example/induction_results.json']),
     'scaling':     ('models.example.scaling', [], 'A17: loss vs model size, data and compute (runs in parallel; about 25 min on 8 cores)', 25, ['models/example/scaling_results.json']),
+    'probing':     ('models.example.probing', [], 'A18: linear and MLP probes per layer, removing the directions a probe found', 10, ['models/example/probing_results.json']),
     'ddp':         ('models.example.ddp_demo', [], 'A05: a real two-process all-reduce (prints only)', 1, []),
 }
 ORDER = list(EXPERIMENTS)      # 'train' comes first: the saved model is loaded by the RL experiments and others

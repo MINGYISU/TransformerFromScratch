@@ -123,9 +123,10 @@ The course is split into three folders. Pick the one that matches what you know 
 | A15 | [Reasoning models: thinking tokens, many tries, and RL on checkable answers](lessons/3_advanced/15_reasoning_models.md) | thinking tokens, pass@k, majority vote, RL on checkable answers, distillation |
 | A16 | [Induction heads: how a transformer learns to copy](lessons/3_advanced/16_induction_heads.md) | previous-token head + induction head, ablation, attention patterns |
 | A17 | [Scaling laws: how loss falls with model size, data and compute](lessons/3_advanced/17_scaling_laws.md) | power laws, the entropy floor, memorisation, compute $\approx 6ND$, compute-optimal size |
+| A18 | [Probing: what does a model know at each layer, and does it use it?](lessons/3_advanced/18_probing.md) | linear and MLP probes, untrained baseline, removing directions to test use |
 
 ### 🚧 Possible next steps
-The planned lessons are all written. Written since: A16 (induction heads, the first analysis lesson) and A17 (scaling laws). Not started yet, and open for review: probing.
+Written since: A16 (induction heads), A17 (scaling laws) and A18 (probing). Every planned lesson is now written; the course is open for review.
 
 ## Reproducing the numbers
 
@@ -177,6 +178,7 @@ models/example/
   gradcache.py        contrastive training with a huge batch in small memory
   vit.py              a tiny vision transformer on synthetic images
   clip.py             image and text encoders trained into one space
+  probing.py          probes on hidden vectors, and removing the directions they find
   scaling.py          a language with a known entropy floor; loss versus model size, data and compute
   induction.py        attention-only transformer that learns to copy: previous-token and induction heads, ablation
   train.py            next-token training on fruit names (AdamW, lr schedule, clipping, metrics)
